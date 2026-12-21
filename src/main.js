@@ -2,7 +2,9 @@ import { basicSetup } from "codemirror";
 import { EditorView, Decoration, keymap } from "@codemirror/view";
 import { EditorState, StateEffect, StateField, Prec } from "@codemirror/state";
 import { rust } from "@codemirror/lang-rust";
-import { oneDark } from "@codemirror/theme-one-dark";
+import { invoke } from "@tauri-apps/api/core";
+import { theme } from "./theme.js";
+import { startTerminal } from "./terminal.js";
 import "@fontsource/jetbrains-mono";
 import "./style.css";
 
@@ -51,7 +53,7 @@ function popSelection(view) {
 }
 
 const view = new EditorView({
-  parent: document.getElementById("stage"),
+  parent: document.getElementById("editor"),
   state: EditorState.create({
     doc: sample,
     extensions: [
@@ -69,7 +71,7 @@ const view = new EditorView({
       ),
       basicSetup,
       rust(),
-      oneDark,
+      theme,
       popField,
     ],
   }),
@@ -86,5 +88,29 @@ window.addEventListener("mouseup", () => {
 
 // Line heights change while text grows, so let CodeMirror measure again.
 view.dom.addEventListener("animationend", () => view.requestMeasure());
+
+const terminalPane = document.getElementById("terminal");
+const terminal = startTerminal(terminalPane);
+
+async function run() {
+  terminalPane.hidden = false;
+  await terminal;
+  await invoke("run_code", { code: view.state.doc.toString() });
+}
+document.getElementById("run").addEventListener("click", run);
+
+// Cmd+R runs, Cmd+J shows or hides the terminal.
+window.addEventListener(
+  "keydown",
+  (e) => {
+    const key = e.key.toLowerCase();
+    if (!e.metaKey || (key !== "r" && key !== "j")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (key === "r") run();
+    else terminalPane.hidden = !terminalPane.hidden;
+  },
+  true
+);
 
 view.focus();

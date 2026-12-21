@@ -1,8 +1,7 @@
 :root {
-  --stage: #2a2150;
-  --card: #15122b;
-  --ink: #ece9fb;
-  --marker: #ffd65a;
+  --stage: #010409;
+  --card: #0d1117;
+  --line: #30363d;
 }
 
 html,
@@ -18,15 +17,61 @@ body {
 
 #stage {
   box-sizing: border-box;
-  padding: 48px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#code,
+#terminal {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#code {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+#terminal {
+  height: 32%;
+  flex-shrink: 0;
+  padding: 12px 16px;
+  box-sizing: border-box;
+}
+
+#terminal[hidden] {
+  display: none;
+}
+
+#terminal .xterm {
+  height: 100%;
+}
+
+#run {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 5;
+  padding: 8px 22px;
+  font: 600 15px system-ui, sans-serif;
+  color: #fff;
+  background: #238636;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#run:hover {
+  background: #2ea043;
 }
 
 .cm-editor {
   height: 100%;
-  background: var(--card) !important;
-  color: var(--ink);
-  border-radius: 18px;
-  overflow: hidden;
   font-size: 22px;
 }
 
@@ -38,12 +83,6 @@ body {
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
   line-height: 1.7;
   padding: 24px 0;
-}
-
-.cm-gutters {
-  background: var(--card) !important;
-  border: none !important;
-  opacity: 0.4;
 }
 
 .cm-line {
@@ -65,8 +104,6 @@ body {
 
 .pop {
   font-size: 1.4em;
-  background: rgb(255 214 90 / 0.16);
-  box-shadow: 0 3px 0 var(--marker);
   animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
