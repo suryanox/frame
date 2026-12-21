@@ -24,7 +24,9 @@ export function App() {
     const p = palette(theme);
     const root = document.documentElement.style;
     root.setProperty("--bg", p.bg);
-    root.setProperty("--line", `${p.gutter}55`);
+    root.setProperty("--fg", p.fg);
+    root.setProperty("--accent", p.func);
+    root.setProperty("--shade", p.light ? "6%" : "45%");
     root.colorScheme = p.light ? "light" : "dark";
     localStorage.setItem("theme", theme);
   }, [theme]);
@@ -71,6 +73,7 @@ export function App() {
           viewRef.current?.focus();
         }}
         onRestore={() => setPanel({ ...panel, open: true })}
+        onView={(view) => setPanel({ open: true, view })}
       />
     </div>
   );

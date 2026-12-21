@@ -10,6 +10,8 @@ interface Props {
 export function Header({ theme, onTheme, onRun, onPackages }: Props) {
   return (
     <header data-tauri-drag-region>
+      <span className="brand" data-tauri-drag-region>frame</span>
+      <span className="file" data-tauri-drag-region>main.rs</span>
       <select
         id="theme"
         aria-label="Theme"

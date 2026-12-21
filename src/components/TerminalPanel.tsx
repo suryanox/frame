@@ -11,9 +11,10 @@ interface Props {
   terminalsRef: RefObject<Terminals | null>;
   onMinimize: () => void;
   onRestore: () => void;
+  onView: (view: Panel["view"]) => void;
 }
 
-export function TerminalPanel({ panel, theme, terminalsRef, onMinimize, onRestore }: Props) {
+export function TerminalPanel({ panel, theme, terminalsRef, onMinimize, onRestore, onView }: Props) {
   const output = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLDivElement>(null);
 
@@ -50,9 +51,16 @@ export function TerminalPanel({ panel, theme, terminalsRef, onMinimize, onRestor
   return (
     <>
       <section id="terminal" data-view={panel.view} className={panel.open ? "open" : ""}>
-        <button className="minimize" title="Minimize" aria-label="Minimize terminal" onClick={onMinimize}>
-          −
-        </button>
+        <nav className="tabs">
+          {(["output", "shell"] as const).map((view) => (
+            <button key={view} className={panel.view === view ? "active" : ""} onClick={() => onView(view)}>
+              {view === "output" ? "Output" : "Shell"}
+            </button>
+          ))}
+          <button className="minimize" title="Minimize" aria-label="Minimize terminal" onClick={onMinimize}>
+            −
+          </button>
+        </nav>
         <div id="output" ref={output} />
         <div id="shell" ref={shell} />
       </section>
