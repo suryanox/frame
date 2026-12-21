@@ -1,0 +1,27 @@
+import { themes, type ThemeName } from "../editor/theme";
+
+interface Props {
+  theme: ThemeName;
+  onTheme: (theme: ThemeName) => void;
+  onRun: () => void;
+}
+
+export function Header({ theme, onTheme, onRun }: Props) {
+  return (
+    <header data-tauri-drag-region>
+      <select
+        id="theme"
+        aria-label="Theme"
+        value={theme}
+        onChange={(e) => onTheme(e.target.value as ThemeName)}
+      >
+        {Object.keys(themes).map((name) => (
+          <option key={name}>{name}</option>
+        ))}
+      </select>
+      <button id="run" title="Run (Cmd+R)" onClick={onRun}>
+        ▶ Run
+      </button>
+    </header>
+  );
+}

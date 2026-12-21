@@ -1,15 +1,40 @@
 // Shows the first rustc error directly on the code.
 import { EditorView, Decoration, WidgetType } from "@codemirror/view";
-import { StateEffect, StateField } from "@codemirror/state";
+import { StateEffect, StateField, type Range, type Text } from "@codemirror/state";
 
-export const setError = StateEffect.define();
+// The parts of rustc's JSON output that are used here.
+export interface Span {
+  file_name: string;
+  line_start: number;
+  line_end: number;
+  column_start: number;
+  column_end: number;
+  is_primary: boolean;
+  label: string | null;
+  expansion: { span: Span } | null;
+}
+interface RustcMessage {
+  level: string;
+  message: string;
+  code: { code: string } | null;
+  spans: Span[];
+}
+export interface CodeError {
+  title: string;
+  spans: Span[];
+}
+
+export const setError = StateEffect.define<CodeError | null>();
 
 class Note extends WidgetType {
-  constructor(text, className, indent = 0) {
+  constructor(
+    readonly text: string,
+    readonly className: string,
+    readonly indent = 0
+  ) {
     super();
-    Object.assign(this, { text, className, indent });
   }
-  eq(other) {
+  eq(other: Note) {
     return other.text === this.text && other.indent === this.indent;
   }
   toDOM() {
@@ -23,24 +48,25 @@ class Note extends WidgetType {
 }
 
 // rustc counts characters, CodeMirror counts UTF-16 units.
-function position(doc, lineNumber, column) {
+function position(doc: Text, lineNumber: number, column: number) {
   const line = doc.line(Math.min(lineNumber, doc.lines));
   return line.from + Array.from(line.text).slice(0, column - 1).join("").length;
 }
 
 // Takes rustc's JSON output and returns the first error that points at the code.
-export function firstError(output) {
+export function firstError(output: string): CodeError | null {
   for (const row of output.split("\n")) {
     if (!row.startsWith("{")) continue;
-    const d = JSON.parse(row);
+    const d: RustcMessage = JSON.parse(row);
     if (d.level !== "error") continue;
     const spans = d.spans
-      .map((s) => {
+      .map((start) => {
         // Errors inside macros point at the macro's source, so walk back.
+        let s: Span | undefined = start;
         while (s && !s.file_name.endsWith("main.rs")) s = s.expansion?.span;
         return s;
       })
-      .filter(Boolean)
+      .filter((s): s is Span => !!s)
       .sort((a, b) => a.line_start - b.line_start || a.column_start - b.column_start);
     if (spans.length) {
       return { title: `${d.code?.code ?? "error"}: ${d.message}`, spans };
@@ -49,9 +75,9 @@ export function firstError(output) {
   return null;
 }
 
-function decorate(doc, { title, spans }) {
-  const ranges = [];
-  const lit = new Set();
+function decorate(doc: Text, { title, spans }: CodeError) {
+  const ranges: Range<Decoration>[] = [];
+  const lit = new Set<number>();
   const first = doc.line(spans[0].line_start);
   ranges.push(
     Decoration.widget({ widget: new Note(title, "error-title"), block: true, side: -1 }).range(first.from)

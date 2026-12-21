@@ -12,14 +12,16 @@ export const themes = {
   "GitHub Light": "#ffffff #1f2328 #b6d6fd #8c959f #cf222e #0a3069 #0550ae #953800 #8250df #6e7781",
 };
 
-export function palette(name) {
+export type ThemeName = keyof typeof themes;
+
+export function palette(name: ThemeName) {
   const [bg, fg, selection, gutter, keyword, string, number, type, func, comment] =
     themes[name].split(" ");
   const light = name.includes("Light");
   return { bg, fg, selection, gutter, keyword, string, number, type, func, comment, light };
 }
 
-export function themeExtension(name) {
+export function themeExtension(name: ThemeName) {
   const p = palette(name);
   const ui = EditorView.theme(
     {

@@ -1,11 +1,11 @@
 import { basicSetup } from "codemirror";
 import { EditorView, Decoration, keymap } from "@codemirror/view";
-import { EditorState, StateEffect, StateField, Prec, Compartment } from "@codemirror/state";
+import { EditorState, StateEffect, StateField, Prec, Compartment, type Range } from "@codemirror/state";
 import { rust } from "@codemirror/lang-rust";
 import { invoke } from "@tauri-apps/api/core";
-import { themes, palette, themeExtension } from "./theme.js";
-import { startTerminals } from "./terminal.js";
-import { errorField, setError, firstError } from "./errors.js";
+import { themes, palette, themeExtension, type ThemeName } from "./theme";
+import { startTerminals } from "./terminal";
+import { errorField, setError, firstError } from "./errors";
 import "@fontsource/jetbrains-mono";
 import "./style.css";
 
@@ -21,10 +21,11 @@ fn main() {
 `;
 
 // The popped range: { from, to }, or null to clear.
-const setPop = StateEffect.define();
+type Selected = { from: number; to: number };
+const setPop = StateEffect.define<Selected | null>();
 
-function decorate(state, { from, to }) {
-  const ranges = [Decoration.mark({ class: "pop" }).range(from, to)];
+function decorate(state: EditorState, { from, to }: Selected) {
+  const ranges: Range<Decoration>[] = [Decoration.mark({ class: "pop" }).range(from, to)];
   const last = state.doc.lineAt(to).number;
   for (let n = state.doc.lineAt(from).number; n <= last; n++) {
     ranges.push(Decoration.line({ class: "lit" }).range(state.doc.line(n).from));
@@ -47,10 +48,10 @@ const popField = StateField.define({
   ],
 });
 
-function popSelection(view) {
+function popSelection(view: EditorView) {
   const { from, to, empty } = view.state.selection.main;
   // A plain click leaves an error on screen; popping a selection replaces it.
-  const effects = [setPop.of(empty ? null : { from, to })];
+  const effects: StateEffect<unknown>[] = [setPop.of(empty ? null : { from, to })];
   if (!empty) effects.push(setError.of(null));
   view.dispatch({ effects });
   return true;
@@ -59,7 +60,7 @@ function popSelection(view) {
 const themeSlot = new Compartment();
 
 const view = new EditorView({
-  parent: document.getElementById("editor"),
+  parent: document.getElementById("editor")!,
   state: EditorState.create({
     doc: localStorage.getItem("code") ?? sample,
     extensions: [
@@ -100,14 +101,14 @@ window.addEventListener("mouseup", () => {
 // Line heights change while text grows, so let CodeMirror measure again.
 view.dom.addEventListener("animationend", () => view.requestMeasure());
 
-const terminalPane = document.getElementById("terminal");
+const terminalPane = document.getElementById("terminal")!;
 const terminals = startTerminals();
 let runs = 0;
 
-const picker = document.getElementById("theme");
+const picker = document.getElementById("theme") as HTMLSelectElement;
 for (const name of Object.keys(themes)) picker.add(new Option(name));
 
-function applyTheme(name) {
+function applyTheme(name: ThemeName) {
   const p = palette(name);
   const root = document.documentElement.style;
   root.setProperty("--bg", p.bg);
@@ -124,14 +125,14 @@ function applyTheme(name) {
 }
 
 const saved = localStorage.getItem("theme");
-applyTheme(saved in themes ? saved : "GitHub Dark");
+applyTheme(saved && saved in themes ? (saved as ThemeName) : "GitHub Dark");
 picker.addEventListener("change", () => {
-  applyTheme(picker.value);
+  applyTheme(picker.value as ThemeName);
   view.focus();
 });
 
 // Show either the run history or the shell.
-function openPanel(name) {
+function openPanel(name: "output" | "shell") {
   terminalPane.dataset.view = name;
   terminalPane.classList.add("open");
   document.body.classList.add("with-terminal");
@@ -145,7 +146,7 @@ async function run() {
   const { output } = await terminals;
   view.dispatch({ effects: [setPop.of(null), setError.of(null)] });
   const doc = view.state.doc;
-  const [ok, compilerOutput] = await invoke("check_code", { code: doc.toString() });
+  const [ok, compilerOutput] = await invoke<[boolean, string]>("check_code", { code: doc.toString() });
   // Skip it if the code changed while rustc was working.
   if (view.state.doc !== doc) return;
 
@@ -172,14 +173,14 @@ async function run() {
   for (const row of output_lines(compilerOutput)) output.write(row);
 }
 
-function output_lines(text) {
+function output_lines(text: string) {
   return text
     .split("\n")
     .filter(Boolean)
-    .map((row) => (row.startsWith("{") ? JSON.parse(row).rendered ?? "" : `${row}\n`))
+    .map((row): string => (row.startsWith("{") ? JSON.parse(row).rendered ?? "" : `${row}\n`))
     .map((row) => row.replaceAll("\n", "\r\n"));
 }
-document.getElementById("run").addEventListener("click", run);
+document.getElementById("run")!.addEventListener("click", run);
 
 // Cmd+R runs, Cmd+J shows or hides the terminal.
 window.addEventListener(

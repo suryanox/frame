@@ -13,7 +13,7 @@ make
 
 ```mermaid
 flowchart TD
-    subgraph UI["Web UI (JavaScript)"]
+    subgraph UI["Web UI (TypeScript)"]
         E[CodeMirror editor]
         H[Highlight pop]
         N[Errors on code]

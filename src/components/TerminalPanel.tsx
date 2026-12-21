@@ -1,0 +1,42 @@
+import { useEffect, useRef, type RefObject } from "react";
+import { startTerminals } from "../terminal";
+import { palette, type ThemeName } from "../editor/theme";
+
+export type Terminals = ReturnType<typeof startTerminals>;
+export type Panel = { open: boolean; view: "output" | "shell" };
+
+interface Props {
+  panel: Panel;
+  theme: ThemeName;
+  terminalsRef: RefObject<Terminals | null>;
+}
+
+export function TerminalPanel({ panel, theme, terminalsRef }: Props) {
+  const output = useRef<HTMLDivElement>(null);
+  const shell = useRef<HTMLDivElement>(null);
+
+  // Start once: each call would open another shell.
+  useEffect(() => {
+    terminalsRef.current ??= startTerminals(output.current!, shell.current!);
+  }, [terminalsRef]);
+
+  useEffect(() => {
+    const p = palette(theme);
+    terminalsRef.current?.then((terminals) => {
+      for (const term of [terminals.output, terminals.shell]) {
+        term.options.theme = { ...term.options.theme, background: p.bg, foreground: p.fg, cursor: p.fg };
+      }
+    });
+  }, [theme, terminalsRef]);
+
+  useEffect(() => {
+    if (panel.open) terminalsRef.current?.then((t) => t[panel.view].focus());
+  }, [panel, terminalsRef]);
+
+  return (
+    <section id="terminal" data-view={panel.view} className={panel.open ? "open" : ""}>
+      <div id="output" ref={output} />
+      <div id="shell" ref={shell} />
+    </section>
+  );
+}

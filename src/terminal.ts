@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import "@xterm/xterm/css/xterm.css";
 
-function create(element) {
+function create(element: HTMLElement) {
   const term = new Terminal({
     fontFamily: '"JetBrains Mono", monospace',
     fontSize: 17,
@@ -25,13 +25,13 @@ function create(element) {
 }
 
 // Two terminals: `output` keeps the history of every run, `shell` is for typing.
-export async function startTerminals() {
+export async function startTerminals(outputElement: HTMLElement, shellElement: HTMLElement) {
   await document.fonts.load('17px "JetBrains Mono"');
-  const output = create(document.getElementById("output"));
-  const shell = create(document.getElementById("shell"));
+  const output = create(outputElement);
+  const shell = create(shellElement);
 
-  await listen("run-data", (e) => output.write(new Uint8Array(e.payload)));
-  await listen("pty-data", (e) => shell.write(new Uint8Array(e.payload)));
+  await listen<number[]>("run-data", (e) => output.write(new Uint8Array(e.payload)));
+  await listen<number[]>("pty-data", (e) => shell.write(new Uint8Array(e.payload)));
   await invoke("pty_spawn", { cols: shell.cols, rows: shell.rows });
   output.onData((data) => invoke("run_write", { data }));
   shell.onData((data) => invoke("pty_write", { data }));

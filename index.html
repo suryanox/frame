@@ -6,15 +6,7 @@
     <title>frame</title>
   </head>
   <body>
-    <header data-tauri-drag-region>
-      <select id="theme" aria-label="Theme"></select>
-      <button id="run" title="Run (Cmd+R)">▶ Run</button>
-    </header>
-    <main id="editor"></main>
-    <section id="terminal" data-view="output">
-      <div id="output"></div>
-      <div id="shell"></div>
-    </section>
-    <script type="module" src="/src/main.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
