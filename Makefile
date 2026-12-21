@@ -1,6 +1,9 @@
-.PHONY: dev build check clean
+.PHONY: dev run build check clean
 
-# Plain `make` runs the first target.
+run: dev
+
+# Plain `make` (or `make run`) starts the app.
+.DEFAULT_GOAL := dev
 dev: node_modules src-tauri/icons/icon.png
 	yarn tauri dev
 

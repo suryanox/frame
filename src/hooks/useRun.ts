@@ -1,7 +1,7 @@
 import { useCallback, type RefObject } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { EditorView } from "@codemirror/view";
-import { firstError, setError } from "../editor/errors";
+import { diagnostic, firstError, setError } from "../editor/errors";
 import { setPop } from "../editor/pop";
 import type { Panel, Terminals } from "../components/TerminalPanel";
 
@@ -10,7 +10,7 @@ function messages(text: string) {
   return text
     .split("\n")
     .filter(Boolean)
-    .map((row): string => (row.startsWith("{") ? JSON.parse(row).rendered ?? "" : `${row}\n`))
+    .map((row): string => (row.startsWith("{") ? diagnostic(row)?.rendered ?? "" : `${row}\n`))
     .map((row) => row.replaceAll("\n", "\r\n"));
 }
 

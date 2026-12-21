@@ -4,6 +4,7 @@ import { Editor } from "./components/Editor";
 import { Header } from "./components/Header";
 import { TerminalPanel, type Panel, type Terminals } from "./components/TerminalPanel";
 import { useRun } from "./hooks/useRun";
+import { PackagesPanel } from "./components/PackagesPanel";
 import { palette, themes, type ThemeName } from "./editor/theme";
 
 function savedTheme(): ThemeName {
@@ -17,6 +18,7 @@ export function App() {
   const [theme, setTheme] = useState(savedTheme);
   const [panel, setPanel] = useState<Panel>({ open: false, view: "output" });
   const run = useRun(viewRef, terminalsRef, setPanel);
+  const [packagesOpen, setPackagesOpen] = useState(false);
 
   useEffect(() => {
     const p = palette(theme);
@@ -51,10 +53,25 @@ export function App() {
   }
 
   return (
-    <div className={panel.open ? "app with-terminal" : "app"}>
-      <Header theme={theme} onTheme={changeTheme} onRun={run} />
+    <div className={`app${panel.open ? " with-terminal" : ""}${packagesOpen ? " with-packages" : ""}`}>
+      <Header
+        theme={theme}
+        onTheme={changeTheme}
+        onRun={run}
+        onPackages={() => setPackagesOpen(!packagesOpen)}
+      />
+      <PackagesPanel open={packagesOpen} />
       <Editor viewRef={viewRef} theme={theme} />
-      <TerminalPanel panel={panel} theme={theme} terminalsRef={terminalsRef} />
+      <TerminalPanel
+        panel={panel}
+        theme={theme}
+        terminalsRef={terminalsRef}
+        onMinimize={() => {
+          setPanel({ ...panel, open: false });
+          viewRef.current?.focus();
+        }}
+        onRestore={() => setPanel({ ...panel, open: true })}
+      />
     </div>
   );
 }

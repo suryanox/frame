@@ -3,6 +3,8 @@ import { basicSetup } from "codemirror";
 import { EditorView, keymap } from "@codemirror/view";
 import { EditorState, Prec, Compartment } from "@codemirror/state";
 import { completionStatus } from "@codemirror/autocomplete";
+import { indentWithTab } from "@codemirror/commands";
+import { indentUnit } from "@codemirror/language";
 import { languages } from "../languages";
 import { connect } from "../lsp/client";
 import { errorField, setError } from "../editor/errors";
@@ -51,6 +53,9 @@ export function Editor({ viewRef, theme }: Props) {
             ])
           ),
           basicSetup,
+          keymap.of([indentWithTab]),
+          indentUnit.of(language.indent),
+          EditorState.tabSize.of(language.indent.length),
           language.support(),
           lspSlot.of([]),
           themeSlot.of([]),

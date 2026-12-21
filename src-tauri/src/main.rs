@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod lsp;
+mod packages;
 
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use std::io::{Read, Write};
@@ -21,7 +22,7 @@ struct Sessions {
 }
 
 fn run_dir() -> PathBuf {
-    std::env::temp_dir().join("frame-run")
+    PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".frame/project")
 }
 
 fn size(cols: u16, rows: u16) -> PtySize {
@@ -89,22 +90,25 @@ fn pty_resize(sessions: State<Sessions>, cols: u16, rows: u16) -> Result<(), Str
 /// Compiles the code. Returns whether it passed, and rustc's JSON lines.
 #[tauri::command]
 async fn check_code(code: String) -> Result<(bool, String), String> {
-    let dir = run_dir();
-    fs::create_dir_all(&dir).map_err(err)?;
+    let dir = packages::ensure_project()?;
     fs::write(dir.join("main.rs"), code).map_err(err)?;
-    let build = std::process::Command::new("rustc")
-        .args(["--edition", "2021", "--error-format=json", "--json=diagnostic-rendered-ansi", "-o"])
-        .arg(dir.join("main"))
-        .arg(dir.join("main.rs"))
+    let build = std::process::Command::new("cargo")
+        .args(["build", "--message-format=json-diagnostic-rendered-ansi", "--target-dir", "target"])
+        .current_dir(&dir)
         .output()
         .map_err(err)?;
-    Ok((build.status.success(), String::from_utf8_lossy(&build.stderr).into_owned()))
+    let mut output = String::from_utf8_lossy(&build.stdout).into_owned();
+    if !build.status.success() {
+        // Problems with Cargo itself are reported as plain text.
+        output.push_str(&String::from_utf8_lossy(&build.stderr));
+    }
+    Ok((build.status.success(), output))
 }
 
 /// Runs the compiled program directly, so no command is typed or echoed.
 #[tauri::command]
 fn run_code(app: AppHandle, sessions: State<Sessions>, cols: u16, rows: u16) -> Result<(), String> {
-    let cmd = CommandBuilder::new(run_dir().join("main"));
+    let cmd = CommandBuilder::new(run_dir().join("target/debug/scratch"));
     replace(&sessions.run, start(app, cmd, "run-data", size(cols, rows))?)
 }
 
@@ -119,7 +123,8 @@ fn main() {
         .manage(lsp::Servers::default())
         .invoke_handler(tauri::generate_handler![
             pty_spawn, pty_write, pty_resize, check_code, run_code, run_write,
-            lsp::lsp_start, lsp::lsp_send
+            lsp::lsp_start, lsp::lsp_send,
+            packages::list_packages, packages::add_package, packages::remove_package
         ])
         .run(tauri::generate_context!())
         .expect("failed to start frame");

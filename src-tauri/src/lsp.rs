@@ -18,7 +18,7 @@ fn server(language: &str) -> Option<Server> {
         "rust" => Some(Server {
             command: "rust-analyzer",
             files: &[
-                ("Cargo.toml", "[package]\nname = \"scratch\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[[bin]]\nname = \"scratch\"\npath = \"main.rs\"\n\n[workspace]\n"),
+                ("Cargo.toml", crate::packages::MANIFEST),
                 ("main.rs", "fn main() {}\n"),
             ],
         }),

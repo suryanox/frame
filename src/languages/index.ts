@@ -9,8 +9,10 @@ export interface Language {
   support: () => Extension;
   /** The file the language server sees the editor as. */
   file: string;
+  /** One level of indentation. */
+  indent: string;
 }
 
 export const languages = {
-  rust: { id: "rust", support: rust, file: "main.rs" },
+  rust: { id: "rust", support: rust, file: "main.rs", indent: "    " },
 } satisfies Record<string, Language>;

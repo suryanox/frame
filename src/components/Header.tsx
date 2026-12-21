@@ -4,9 +4,10 @@ interface Props {
   theme: ThemeName;
   onTheme: (theme: ThemeName) => void;
   onRun: () => void;
+  onPackages: () => void;
 }
 
-export function Header({ theme, onTheme, onRun }: Props) {
+export function Header({ theme, onTheme, onRun, onPackages }: Props) {
   return (
     <header data-tauri-drag-region>
       <select
@@ -22,6 +23,7 @@ export function Header({ theme, onTheme, onRun }: Props) {
       <button id="run" title="Run (Cmd+R)" onClick={onRun}>
         ▶ Run
       </button>
+      <button onClick={onPackages}>Packages</button>
     </header>
   );
 }

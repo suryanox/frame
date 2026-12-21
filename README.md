@@ -29,7 +29,7 @@ flowchart TD
 
     E -- select text --> H
     E -- Run / Cmd+R --> C
-    C --> K[rustc]
+    C --> K[cargo build]
     K -- errors --> N
     K -- success --> R
     R --> P

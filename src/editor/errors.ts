@@ -54,11 +54,17 @@ function position(doc: Text, lineNumber: number, column: number) {
 }
 
 // Takes rustc's JSON output and returns the first error that points at the code.
+/** The compiler message in one line of Cargo's JSON output, if it is one. */
+export function diagnostic(row: string) {
+  if (!row.startsWith("{")) return null;
+  const line = JSON.parse(row);
+  return line.reason === "compiler-message" ? (line.message as RustcMessage & { rendered: string }) : null;
+}
+
 export function firstError(output: string): CodeError | null {
   for (const row of output.split("\n")) {
-    if (!row.startsWith("{")) continue;
-    const d: RustcMessage = JSON.parse(row);
-    if (d.level !== "error") continue;
+    const d = diagnostic(row);
+    if (d?.level !== "error") continue;
     const spans = d.spans
       .map((start) => {
         // Errors inside macros point at the macro's source, so walk back.
