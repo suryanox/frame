@@ -91,7 +91,7 @@ async fn check_code(code: String) -> Result<(bool, String), String> {
     fs::create_dir_all(&dir).map_err(err)?;
     fs::write(dir.join("main.rs"), code).map_err(err)?;
     let build = std::process::Command::new("rustc")
-        .args(["--edition", "2021", "--error-format=json", "-o"])
+        .args(["--edition", "2021", "--error-format=json", "--json=diagnostic-rendered-ansi", "-o"])
         .arg(dir.join("main"))
         .arg(dir.join("main.rs"))
         .output()

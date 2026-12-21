@@ -1,4 +1,4 @@
-import { useCallback, useRef, type RefObject } from "react";
+import { useCallback, type RefObject } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { EditorView } from "@codemirror/view";
 import { firstError, setError } from "../editor/errors";
@@ -19,8 +19,6 @@ export function useRun(
   terminalsRef: RefObject<Terminals | null>,
   setPanel: (update: (panel: Panel) => Panel) => void
 ) {
-  const runs = useRef(0);
-
   return useCallback(async () => {
     const view = viewRef.current;
     const terminals = await terminalsRef.current;
@@ -43,12 +41,10 @@ export function useRun(
       return;
     }
 
-    // Earlier runs stay above; a dim rule marks where this one starts.
-    runs.current += 1;
-    const gap = runs.current > 1 ? "\r\n" : "";
-    output.write(`${gap}\x1b[90m── run ${runs.current} ──\x1b[0m\r\n`);
+    // Each run replaces the previous one.
+    output.reset();
+    output.write("\x1b[1;32m▶ Running\x1b[0m \x1b[36mmain.rs\x1b[0m\r\n\r\n");
     setPanel(() => ({ open: true, view: "output" }));
-    output.scrollToBottom();
     if (ok) await invoke("run_code", { cols: output.cols, rows: output.rows });
     else for (const row of messages(compiler)) output.write(row);
   }, [viewRef, terminalsRef, setPanel]);

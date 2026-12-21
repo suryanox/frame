@@ -24,13 +24,28 @@ function create(element: HTMLElement) {
   return term;
 }
 
-// Two terminals: `output` keeps the history of every run, `shell` is for typing.
+// Colors numbers, strings, booleans and failure words in plain program output.
+const token = /("[^"\r\n]*")|\b(\d+(?:\.\d+)?)\b|\b(true|false)\b|\b(panicked|error)\b/g;
+
+function colorize(text: string) {
+  // Leave text alone if the program already colors it.
+  if (text.includes("\x1b")) return text;
+  return text.replace(token, (match, string, number, bool) => {
+    const color = string ? 32 : number ? 36 : bool ? 35 : 31;
+    return `\x1b[${color}m${match}\x1b[39m`;
+  });
+}
+
+// Two terminals: `output` shows the latest run, `shell` is for typing.
 export async function startTerminals(outputElement: HTMLElement, shellElement: HTMLElement) {
   await document.fonts.load('17px "JetBrains Mono"');
   const output = create(outputElement);
   const shell = create(shellElement);
 
-  await listen<number[]>("run-data", (e) => output.write(new Uint8Array(e.payload)));
+  const decoder = new TextDecoder();
+  await listen<number[]>("run-data", (e) => {
+    output.write(colorize(decoder.decode(new Uint8Array(e.payload), { stream: true })));
+  });
   await listen<number[]>("pty-data", (e) => shell.write(new Uint8Array(e.payload)));
   await invoke("pty_spawn", { cols: shell.cols, rows: shell.rows });
   output.onData((data) => invoke("run_write", { data }));

@@ -24,7 +24,19 @@ export function TerminalPanel({ panel, theme, terminalsRef }: Props) {
     const p = palette(theme);
     terminalsRef.current?.then((terminals) => {
       for (const term of [terminals.output, terminals.shell]) {
-        term.options.theme = { ...term.options.theme, background: p.bg, foreground: p.fg, cursor: p.fg };
+        term.options.theme = {
+          ...term.options.theme,
+          background: p.bg,
+          foreground: p.fg,
+          cursor: p.fg,
+          // ANSI colors follow the editor theme.
+          red: p.keyword,
+          green: p.light ? "#116329" : "#7ee787",
+          yellow: p.type,
+          blue: p.number,
+          magenta: p.func,
+          cyan: p.string,
+        };
       }
     });
   }, [theme, terminalsRef]);
