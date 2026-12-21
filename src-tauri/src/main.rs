@@ -73,9 +73,9 @@ fn pty_resize(shell: State<Shell>, cols: u16, rows: u16) -> Result<(), String> {
     pty.master.resize(size(cols, rows)).map_err(err)
 }
 
-/// Saves the code, runs it in the terminal, and returns rustc's errors as JSON lines.
+/// Saves and checks the code. Returns whether it passed, and rustc's JSON lines.
 #[tauri::command]
-async fn run_code(shell: State<'_, Shell>, code: String) -> Result<String, String> {
+async fn check_code(code: String) -> Result<(bool, String), String> {
     let dir = run_dir();
     fs::create_dir_all(&dir).map_err(err)?;
     fs::write(dir.join("main.rs"), code).map_err(err)?;
@@ -88,21 +88,27 @@ async fn run_code(shell: State<'_, Shell>, code: String) -> Result<String, Strin
         .output()
         .map_err(err)?;
 
+    Ok((check.status.success(), String::from_utf8_lossy(&check.stderr).into_owned()))
+}
+
+/// Compiles and runs the last checked code in the terminal.
+#[tauri::command]
+async fn run_code(shell: State<'_, Shell>) -> Result<(), String> {
     // Stop whatever is running before typing the next command.
     send(&shell, "\x03")?;
     thread::sleep(Duration::from_millis(100));
+    let dir = run_dir();
     let d = dir.display();
     send(
         &shell,
-        &format!("clear && rustc --edition 2021 '{d}/main.rs' -o '{d}/main' && '{d}/main'\n"),
-    )?;
-    Ok(String::from_utf8_lossy(&check.stderr).into_owned())
+        &format!("clear && rustc --edition 2021 -A warnings '{d}/main.rs' -o '{d}/main' && '{d}/main'\n"),
+    )
 }
 
 fn main() {
     tauri::Builder::default()
         .manage(Shell::default())
-        .invoke_handler(tauri::generate_handler![pty_spawn, pty_write, pty_resize, run_code])
+        .invoke_handler(tauri::generate_handler![pty_spawn, pty_write, pty_resize, check_code, run_code])
         .run(tauri::generate_context!())
         .expect("failed to start frame");
 }

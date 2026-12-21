@@ -44,8 +44,14 @@ body {
   box-sizing: border-box;
 }
 
+/* Hidden but still laid out, so the shell can start and size itself early. */
 #terminal[hidden] {
-  display: none;
+  display: block;
+  visibility: hidden;
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 32px;
 }
 
 #terminal .xterm {

@@ -98,17 +98,25 @@ const terminalPane = document.getElementById("terminal");
 const terminal = startTerminal(terminalPane);
 
 async function run() {
-  terminalPane.hidden = false;
   await terminal;
   view.dispatch({ effects: [setPop.of(null), setError.of(null)] });
   const doc = view.state.doc;
-  const error = firstError(await invoke("run_code", { code: doc.toString() }));
+  const [ok, output] = await invoke("check_code", { code: doc.toString() });
   // Skip it if the code changed while rustc was working.
-  if (!error || view.state.doc !== doc) return;
-  const at = doc.line(error.spans[0].line_start).from;
-  view.dispatch({
-    effects: [setError.of(error), EditorView.scrollIntoView(at, { y: "center" })],
-  });
+  if (view.state.doc !== doc) return;
+
+  const error = ok ? null : firstError(output);
+  if (error) {
+    terminalPane.hidden = true;
+    const at = doc.line(error.spans[0].line_start).from;
+    view.dispatch({
+      effects: [setError.of(error), EditorView.scrollIntoView(at, { y: "center" })],
+    });
+    return;
+  }
+  // Passed, or failed in a way that can't be pinned to a line.
+  terminalPane.hidden = false;
+  await invoke("run_code");
 }
 document.getElementById("run").addEventListener("click", run);
 
