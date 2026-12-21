@@ -4,7 +4,7 @@ import { EditorState, StateEffect, StateField, Prec } from "@codemirror/state";
 import { rust } from "@codemirror/lang-rust";
 import { invoke } from "@tauri-apps/api/core";
 import { theme } from "./theme.js";
-import { startTerminal } from "./terminal.js";
+import { startTerminals } from "./terminal.js";
 import { errorField, setError, firstError } from "./errors.js";
 import "@fontsource/jetbrains-mono";
 import "./style.css";
@@ -59,7 +59,7 @@ function popSelection(view) {
 const view = new EditorView({
   parent: document.getElementById("editor"),
   state: EditorState.create({
-    doc: sample,
+    doc: localStorage.getItem("code") ?? sample,
     extensions: [
       Prec.highest(
         keymap.of([
@@ -78,6 +78,10 @@ const view = new EditorView({
       theme,
       popField,
       errorField,
+      // Keep the last code across restarts.
+      EditorView.updateListener.of((u) => {
+        if (u.docChanged) localStorage.setItem("code", u.state.doc.toString());
+      }),
     ],
   }),
 });
@@ -95,28 +99,57 @@ window.addEventListener("mouseup", () => {
 view.dom.addEventListener("animationend", () => view.requestMeasure());
 
 const terminalPane = document.getElementById("terminal");
-const terminal = startTerminal(terminalPane);
+const terminals = startTerminals();
+let runs = 0;
+
+// Show either the run history or the shell.
+function openPanel(name) {
+  terminalPane.dataset.view = name;
+  terminalPane.classList.add("open");
+  document.body.classList.add("with-terminal");
+}
+function closePanel() {
+  terminalPane.classList.remove("open");
+  document.body.classList.remove("with-terminal");
+}
 
 async function run() {
-  await terminal;
+  const { output } = await terminals;
   view.dispatch({ effects: [setPop.of(null), setError.of(null)] });
   const doc = view.state.doc;
-  const [ok, output] = await invoke("check_code", { code: doc.toString() });
+  const [ok, compilerOutput] = await invoke("check_code", { code: doc.toString() });
   // Skip it if the code changed while rustc was working.
   if (view.state.doc !== doc) return;
 
-  const error = ok ? null : firstError(output);
+  const error = ok ? null : firstError(compilerOutput);
   if (error) {
-    terminalPane.hidden = true;
+    closePanel();
     const at = doc.line(error.spans[0].line_start).from;
     view.dispatch({
       effects: [setError.of(error), EditorView.scrollIntoView(at, { y: "center" })],
     });
     return;
   }
-  // Passed, or failed in a way that can't be pinned to a line.
-  terminalPane.hidden = false;
-  await invoke("run_code");
+  // Earlier runs stay above; a dim rule marks where this one starts.
+  runs += 1;
+  output.write(`${runs > 1 ? "\r\n" : ""}\x1b[90m── run ${runs} ──\x1b[0m\r\n`);
+  openPanel("output");
+  output.scrollToBottom();
+  if (ok) {
+    await invoke("run_code", { cols: output.cols, rows: output.rows });
+    output.focus();
+    return;
+  }
+  // An error that can't be pinned to a line: print rustc's own message.
+  for (const row of output_lines(compilerOutput)) output.write(row);
+}
+
+function output_lines(text) {
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((row) => (row.startsWith("{") ? JSON.parse(row).rendered ?? "" : `${row}\n`))
+    .map((row) => row.replaceAll("\n", "\r\n"));
 }
 document.getElementById("run").addEventListener("click", run);
 
@@ -129,7 +162,13 @@ window.addEventListener(
     e.preventDefault();
     e.stopPropagation();
     if (key === "r") run();
-    else terminalPane.hidden = !terminalPane.hidden;
+    else if (terminalPane.classList.contains("open")) {
+      closePanel();
+      view.focus();
+    } else {
+      openPanel("shell");
+      terminals.then(({ shell }) => shell.focus());
+    }
   },
   true
 );

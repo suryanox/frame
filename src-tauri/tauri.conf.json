@@ -10,7 +10,7 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{ "title": "frame", "width": 1280, "height": 800 }],
+    "windows": [{ "title": "frame", "width": 1280, "height": 800, "titleBarStyle": "Overlay", "hiddenTitle": true, "theme": "Dark" }],
     "security": { "csp": null }
   },
   "bundle": {

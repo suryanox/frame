@@ -6,13 +6,14 @@
     <title>frame</title>
   </head>
   <body>
-    <main id="stage">
-      <section id="code">
-        <button id="run" title="Run (Cmd+R)">Run</button>
-        <div id="editor" style="height: 100%"></div>
-      </section>
-      <section id="terminal" hidden></section>
-    </main>
+    <header data-tauri-drag-region>
+      <button id="run" title="Run (Cmd+R)">▶ Run</button>
+    </header>
+    <main id="editor"></main>
+    <section id="terminal" data-view="output">
+      <div id="output"></div>
+      <div id="shell"></div>
+    </section>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

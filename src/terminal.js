@@ -4,27 +4,37 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import "@xterm/xterm/css/xterm.css";
 
-export async function startTerminal(element) {
-  await document.fonts.load('18px "JetBrains Mono"');
+function create(element) {
   const term = new Terminal({
     fontFamily: '"JetBrains Mono", monospace',
-    fontSize: 18,
-    cursorBlink: true,
+    fontSize: 17,
+    lineHeight: 1.3,
+    scrollback: 5000,
     theme: {
-      background: "#0d1117", foreground: "#e6edf3", cursor: "#e6edf3",
-      red: "#ff7b72", green: "#3fb950", yellow: "#d29922",
-      blue: "#58a6ff", magenta: "#bc8cff", cyan: "#39c5cf",
+      background: "#0e1116", foreground: "#d7dce2", cursor: "#d7dce2",
+      red: "#ff7b72", green: "#7ee787", yellow: "#d29922",
+      blue: "#79c0ff", magenta: "#d2a8ff", cyan: "#56d4dd",
     },
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
   term.open(element);
   fit.fit();
-
-  await listen("pty-data", (e) => term.write(new Uint8Array(e.payload)));
-  await invoke("pty_spawn", { cols: term.cols, rows: term.rows });
-  term.onData((data) => invoke("pty_write", { data }));
-  term.onResize(({ cols, rows }) => invoke("pty_resize", { cols, rows }));
-  new ResizeObserver(() => element.offsetHeight && fit.fit()).observe(element);
+  new ResizeObserver(() => fit.fit()).observe(element);
   return term;
+}
+
+// Two terminals: `output` keeps the history of every run, `shell` is for typing.
+export async function startTerminals() {
+  await document.fonts.load('17px "JetBrains Mono"');
+  const output = create(document.getElementById("output"));
+  const shell = create(document.getElementById("shell"));
+
+  await listen("run-data", (e) => output.write(new Uint8Array(e.payload)));
+  await listen("pty-data", (e) => shell.write(new Uint8Array(e.payload)));
+  await invoke("pty_spawn", { cols: shell.cols, rows: shell.rows });
+  output.onData((data) => invoke("run_write", { data }));
+  shell.onData((data) => invoke("pty_write", { data }));
+  shell.onResize(({ cols, rows }) => invoke("pty_resize", { cols, rows }));
+  return { output, shell };
 }

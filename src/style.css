@@ -1,94 +1,107 @@
 :root {
-  --stage: #010409;
-  --card: #0d1117;
-  --line: #30363d;
+  --bg: #0e1116;
+  --line: #222831;
+  --head: 52px;
+  --term: 34vh;
+  color-scheme: dark;
 }
 
 html,
-body,
-#stage {
+body {
   height: 100%;
   margin: 0;
-}
-
-body {
-  background: var(--stage);
-}
-
-#stage {
-  box-sizing: border-box;
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-#code,
-#terminal {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
   overflow: hidden;
+  background: var(--bg);
 }
 
-#code {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-}
-
-#terminal {
-  height: 32%;
-  flex-shrink: 0;
-  padding: 12px 16px;
-  box-sizing: border-box;
-}
-
-/* Hidden but still laid out, so the shell can start and size itself early. */
-#terminal[hidden] {
-  display: block;
-  visibility: hidden;
-  position: absolute;
-  left: 32px;
-  right: 32px;
-  bottom: 32px;
-}
-
-#terminal .xterm {
-  height: 100%;
+header {
+  height: var(--head);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 16px;
 }
 
 #run {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  z-index: 5;
-  padding: 8px 22px;
-  font: 600 15px system-ui, sans-serif;
-  color: #fff;
-  background: #238636;
-  border: 0;
-  border-radius: 8px;
+  padding: 6px 14px;
+  font: 500 13px system-ui, sans-serif;
+  color: #9aa4b0;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   cursor: pointer;
 }
 
 #run:hover {
-  background: #2ea043;
+  color: #fff;
+  background: #1a1f27;
+}
+
+#editor {
+  height: calc(100% - var(--head));
+  transition: height 240ms ease;
+}
+
+.with-terminal #editor {
+  height: calc(100% - var(--head) - var(--term));
+}
+
+/* The panel keeps one size and only slides, so the text in it never reflows. */
+#terminal {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--term);
+  border-top: 1px solid var(--line);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 240ms ease, visibility 240ms;
+}
+
+#terminal.open {
+  transform: none;
+  visibility: visible;
+}
+
+#output,
+#shell {
+  position: absolute;
+  inset: 14px 8px 8px 28px;
+}
+
+#terminal[data-view="output"] #shell,
+#terminal[data-view="shell"] #output {
+  visibility: hidden;
 }
 
 .cm-editor {
   height: 100%;
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .cm-editor.cm-focused {
   outline: none;
 }
 
+.cm-editor,
+.cm-gutters {
+  background: var(--bg) !important;
+}
+
 .cm-scroller {
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
-  line-height: 1.7;
-  padding: 24px 0;
+  line-height: 1.65;
+  padding: 8px 12px 24px;
+}
+
+.cm-gutters {
+  opacity: 0.55;
+}
+
+.cm-activeLine,
+.cm-activeLineGutter {
+  background: transparent !important;
 }
 
 .cm-line {
@@ -99,18 +112,14 @@ body {
   opacity: 0.25;
 }
 
-.presenting .cm-activeLine,
-.presenting .cm-activeLineGutter {
-  background: transparent !important;
-}
-
 .presenting .cm-selectionBackground {
   display: none;
 }
 
+/* A plain ease-out: no overshoot, so the text settles without shaking. */
 .pop {
-  font-size: 1.4em;
-  animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-size: 1.35em;
+  animation: pop 220ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .pop .pop {
@@ -135,7 +144,7 @@ body {
 .error-note {
   font-size: 0.8em;
   white-space: pre-wrap;
-  animation: appear 260ms ease-out;
+  animation: appear 220ms ease-out;
 }
 
 .error-title {
@@ -155,12 +164,12 @@ body {
 @keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(-6px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pop {
-    animation: none;
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }
