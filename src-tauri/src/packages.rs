@@ -1,5 +1,3 @@
-//! The Cargo project behind the editor, and the packages in it.
-
 use std::{fs, path::PathBuf, process::Command, process::Output};
 
 pub const MANIFEST: &str = "[package]\nname = \"scratch\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[[bin]]\nname = \"scratch\"\npath = \"main.rs\"\n\n[workspace]\n";
@@ -28,7 +26,6 @@ fn cargo(args: &[&str]) -> Result<Output, String> {
     }
 }
 
-/// Stops input such as `--path` from being read as a Cargo option.
 fn valid(name: &str) -> Result<(), String> {
     let start = name.starts_with(|c: char| c.is_ascii_alphanumeric());
     let rest = name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
@@ -39,7 +36,6 @@ fn valid(name: &str) -> Result<(), String> {
     }
 }
 
-/// Cargo's description of the project, including every package's features.
 #[tauri::command]
 pub async fn list_packages() -> Result<String, String> {
     let metadata = cargo(&["metadata", "--format-version", "1"])?;
@@ -56,7 +52,6 @@ pub async fn add_package(name: String, version: String, features: String) -> Res
         args.push(&flag);
     }
     cargo(&args)?;
-    // Compile it now so the next Run is quick. Errors in your code don't matter here.
     let _ = cargo(&["build", "--target-dir", "target"]);
     Ok(())
 }

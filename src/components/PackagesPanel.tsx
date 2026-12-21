@@ -18,7 +18,6 @@ interface Metadata {
   };
 }
 
-/** The packages you added, with all their features and the enabled ones. */
 async function load(): Promise<Package[]> {
   const { packages, resolve }: Metadata = JSON.parse(await invoke<string>("list_packages"));
   const node = (id: string) => resolve.nodes.find((n) => n.id === id)!;

@@ -14,7 +14,6 @@ struct Pty {
     child: Box<dyn Child + Send + Sync>,
 }
 
-/// The interactive shell, and the program started by Run.
 #[derive(Default)]
 struct Sessions {
     shell: Mutex<Option<Pty>>,
@@ -33,7 +32,6 @@ fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
-/// Starts a command in a new PTY and sends its output as `event`.
 fn start(app: AppHandle, mut cmd: CommandBuilder, event: &'static str, size: PtySize) -> Result<Pty, String> {
     cmd.cwd(run_dir());
     cmd.env("TERM", "xterm-256color");
@@ -87,7 +85,6 @@ fn pty_resize(sessions: State<Sessions>, cols: u16, rows: u16) -> Result<(), Str
     }
 }
 
-/// Compiles the code. Returns whether it passed, and rustc's JSON lines.
 #[tauri::command]
 async fn check_code(code: String) -> Result<(bool, String), String> {
     let dir = packages::ensure_project()?;
@@ -99,13 +96,11 @@ async fn check_code(code: String) -> Result<(bool, String), String> {
         .map_err(err)?;
     let mut output = String::from_utf8_lossy(&build.stdout).into_owned();
     if !build.status.success() {
-        // Problems with Cargo itself are reported as plain text.
         output.push_str(&String::from_utf8_lossy(&build.stderr));
     }
     Ok((build.status.success(), output))
 }
 
-/// Runs the compiled program directly, so no command is typed or echoed.
 #[tauri::command]
 fn run_code(app: AppHandle, sessions: State<Sessions>, cols: u16, rows: u16) -> Result<(), String> {
     let cmd = CommandBuilder::new(run_dir().join("target/debug/scratch"));

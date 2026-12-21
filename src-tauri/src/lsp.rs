@@ -1,6 +1,3 @@
-//! Bridges the editor to language servers over stdin and stdout.
-//! To add a language, add an entry to `server`.
-
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -9,7 +6,6 @@ use tauri::{AppHandle, Emitter, State};
 
 struct Server {
     command: &'static str,
-    /// Files the server needs before it starts. Existing ones are kept.
     files: &'static [(&'static str, &'static str)],
 }
 
@@ -52,7 +48,6 @@ fn read_message(reader: &mut impl BufRead) -> Option<String> {
     String::from_utf8(body).ok()
 }
 
-/// Starts the language's server and returns the project folder.
 #[tauri::command]
 pub fn lsp_start(app: AppHandle, servers: State<Servers>, language: String) -> Result<String, String> {
     let config = server(&language).ok_or("no language server configured")?;
@@ -68,7 +63,6 @@ pub fn lsp_start(app: AppHandle, servers: State<Servers>, language: String) -> R
             fs::write(dir.join(name), content).map_err(err)?;
         }
     }
-    // macOS temp folders are symlinks, and servers report the real path.
     let dir = dir.canonicalize().map_err(err)?;
 
     let mut child = Command::new(config.command)

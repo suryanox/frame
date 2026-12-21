@@ -31,7 +31,6 @@ export function App() {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  // Cmd+R runs, Cmd+J shows or hides the terminal.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();

@@ -25,7 +25,6 @@ const lspSlot = new Compartment();
 const language = languages.rust;
 
 function clear(view: EditorView) {
-  // Let Escape close the suggestion list first.
   if (completionStatus(view.state)) return false;
   view.dispatch({ effects: [setPop.of(null), setError.of(null)] });
   return true;
@@ -61,7 +60,6 @@ export function Editor({ viewRef, theme }: Props) {
           themeSlot.of([]),
           popField,
           errorField,
-          // Keep the last code across restarts.
           EditorView.updateListener.of((u) => {
             if (u.docChanged) localStorage.setItem("code", u.state.doc.toString());
           }),
@@ -69,7 +67,6 @@ export function Editor({ viewRef, theme }: Props) {
       }),
     });
 
-    // Pop when a mouse selection ends, even if released outside the editor.
     let dragging = false;
     const down = () => (dragging = true);
     const up = () => {
@@ -77,7 +74,6 @@ export function Editor({ viewRef, theme }: Props) {
       dragging = false;
       requestAnimationFrame(() => popSelection(view));
     };
-    // Line heights change while text grows, so let CodeMirror measure again.
     const measure = () => view.requestMeasure();
     view.dom.addEventListener("mousedown", down);
     view.dom.addEventListener("animationend", measure);

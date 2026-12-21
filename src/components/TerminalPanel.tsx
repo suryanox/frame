@@ -18,7 +18,6 @@ export function TerminalPanel({ panel, theme, terminalsRef, onMinimize, onRestor
   const output = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLDivElement>(null);
 
-  // Start once: each call would open another shell.
   useEffect(() => {
     terminalsRef.current ??= startTerminals(output.current!, shell.current!);
   }, [terminalsRef]);
@@ -32,7 +31,6 @@ export function TerminalPanel({ panel, theme, terminalsRef, onMinimize, onRestor
           background: p.bg,
           foreground: p.fg,
           cursor: p.fg,
-          // ANSI colors follow the editor theme.
           red: p.keyword,
           green: p.light ? "#116329" : "#7ee787",
           yellow: p.type,
