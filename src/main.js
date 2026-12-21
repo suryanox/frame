@@ -1,9 +1,9 @@
 import { basicSetup } from "codemirror";
 import { EditorView, Decoration, keymap } from "@codemirror/view";
-import { EditorState, StateEffect, StateField, Prec } from "@codemirror/state";
+import { EditorState, StateEffect, StateField, Prec, Compartment } from "@codemirror/state";
 import { rust } from "@codemirror/lang-rust";
 import { invoke } from "@tauri-apps/api/core";
-import { theme } from "./theme.js";
+import { themes, palette, themeExtension } from "./theme.js";
 import { startTerminals } from "./terminal.js";
 import { errorField, setError, firstError } from "./errors.js";
 import "@fontsource/jetbrains-mono";
@@ -56,6 +56,8 @@ function popSelection(view) {
   return true;
 }
 
+const themeSlot = new Compartment();
+
 const view = new EditorView({
   parent: document.getElementById("editor"),
   state: EditorState.create({
@@ -75,7 +77,7 @@ const view = new EditorView({
       ),
       basicSetup,
       rust(),
-      theme,
+      themeSlot.of([]),
       popField,
       errorField,
       // Keep the last code across restarts.
@@ -101,6 +103,32 @@ view.dom.addEventListener("animationend", () => view.requestMeasure());
 const terminalPane = document.getElementById("terminal");
 const terminals = startTerminals();
 let runs = 0;
+
+const picker = document.getElementById("theme");
+for (const name of Object.keys(themes)) picker.add(new Option(name));
+
+function applyTheme(name) {
+  const p = palette(name);
+  const root = document.documentElement.style;
+  root.setProperty("--bg", p.bg);
+  root.setProperty("--line", `${p.gutter}55`);
+  root.colorScheme = p.light ? "light" : "dark";
+  view.dispatch({ effects: themeSlot.reconfigure(themeExtension(name)) });
+  terminals.then(({ output, shell }) => {
+    for (const term of [output, shell]) {
+      term.options.theme = { ...term.options.theme, background: p.bg, foreground: p.fg, cursor: p.fg };
+    }
+  });
+  localStorage.setItem("theme", name);
+  picker.value = name;
+}
+
+const saved = localStorage.getItem("theme");
+applyTheme(saved in themes ? saved : "GitHub Dark");
+picker.addEventListener("change", () => {
+  applyTheme(picker.value);
+  view.focus();
+});
 
 // Show either the run history or the shell.
 function openPanel(name) {

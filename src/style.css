@@ -20,21 +20,23 @@ header {
   justify-content: flex-end;
   align-items: center;
   padding-right: 16px;
+  gap: 8px;
 }
 
+#theme,
 #run {
   padding: 6px 14px;
   font: 500 13px system-ui, sans-serif;
-  color: #9aa4b0;
-  background: none;
+  color: #8b949e;
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 6px;
   cursor: pointer;
 }
 
+#theme:hover,
 #run:hover {
-  color: #fff;
-  background: #1a1f27;
+  border-color: #8b949e;
 }
 
 #editor {
