@@ -5,6 +5,7 @@ import { rust } from "@codemirror/lang-rust";
 import { invoke } from "@tauri-apps/api/core";
 import { theme } from "./theme.js";
 import { startTerminal } from "./terminal.js";
+import { errorField, setError, firstError } from "./errors.js";
 import "@fontsource/jetbrains-mono";
 import "./style.css";
 
@@ -48,7 +49,10 @@ const popField = StateField.define({
 
 function popSelection(view) {
   const { from, to, empty } = view.state.selection.main;
-  view.dispatch({ effects: setPop.of(empty ? null : { from, to }) });
+  // A plain click leaves an error on screen; popping a selection replaces it.
+  const effects = [setPop.of(empty ? null : { from, to })];
+  if (!empty) effects.push(setError.of(null));
+  view.dispatch({ effects });
   return true;
 }
 
@@ -63,7 +67,7 @@ const view = new EditorView({
           {
             key: "Escape",
             run: (v) => {
-              v.dispatch({ effects: setPop.of(null) });
+              v.dispatch({ effects: [setPop.of(null), setError.of(null)] });
               return true;
             },
           },
@@ -73,6 +77,7 @@ const view = new EditorView({
       rust(),
       theme,
       popField,
+      errorField,
     ],
   }),
 });
@@ -95,7 +100,15 @@ const terminal = startTerminal(terminalPane);
 async function run() {
   terminalPane.hidden = false;
   await terminal;
-  await invoke("run_code", { code: view.state.doc.toString() });
+  view.dispatch({ effects: [setPop.of(null), setError.of(null)] });
+  const doc = view.state.doc;
+  const error = firstError(await invoke("run_code", { code: doc.toString() }));
+  // Skip it if the code changed while rustc was working.
+  if (!error || view.state.doc !== doc) return;
+  const at = doc.line(error.spans[0].line_start).from;
+  view.dispatch({
+    effects: [setError.of(error), EditorView.scrollIntoView(at, { y: "center" })],
+  });
 }
 document.getElementById("run").addEventListener("click", run);
 

@@ -73,12 +73,20 @@ fn pty_resize(shell: State<Shell>, cols: u16, rows: u16) -> Result<(), String> {
     pty.master.resize(size(cols, rows)).map_err(err)
 }
 
-/// Saves the editor's code and compiles and runs it in the terminal.
+/// Saves the code, runs it in the terminal, and returns rustc's errors as JSON lines.
 #[tauri::command]
-fn run_code(shell: State<Shell>, code: String) -> Result<(), String> {
+async fn run_code(shell: State<'_, Shell>, code: String) -> Result<String, String> {
     let dir = run_dir();
     fs::create_dir_all(&dir).map_err(err)?;
     fs::write(dir.join("main.rs"), code).map_err(err)?;
+
+    // Type-check and borrow-check only, to get errors with their positions.
+    let check = std::process::Command::new("rustc")
+        .args(["--edition", "2021", "--error-format=json", "--emit=metadata", "-o"])
+        .arg(dir.join("check.rmeta"))
+        .arg(dir.join("main.rs"))
+        .output()
+        .map_err(err)?;
 
     // Stop whatever is running before typing the next command.
     send(&shell, "\x03")?;
@@ -87,7 +95,8 @@ fn run_code(shell: State<Shell>, code: String) -> Result<(), String> {
     send(
         &shell,
         &format!("clear && rustc --edition 2021 '{d}/main.rs' -o '{d}/main' && '{d}/main'\n"),
-    )
+    )?;
+    Ok(String::from_utf8_lossy(&check.stderr).into_owned())
 }
 
 fn main() {
