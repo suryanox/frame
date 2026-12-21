@@ -1,8 +1,10 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { basicSetup } from "codemirror";
 import { EditorView, keymap } from "@codemirror/view";
 import { EditorState, Prec, Compartment } from "@codemirror/state";
-import { rust } from "@codemirror/lang-rust";
+import { completionStatus } from "@codemirror/autocomplete";
+import { languages } from "../languages";
+import { connect } from "../lsp/client";
 import { errorField, setError } from "../editor/errors";
 import { popField, popSelection, setPop } from "../editor/pop";
 import { themeExtension, type ThemeName } from "../editor/theme";
@@ -17,8 +19,12 @@ fn main() {
 `;
 
 const themeSlot = new Compartment();
+const lspSlot = new Compartment();
+const language = languages.rust;
 
 function clear(view: EditorView) {
+  // Let Escape close the suggestion list first.
+  if (completionStatus(view.state)) return false;
   view.dispatch({ effects: [setPop.of(null), setError.of(null)] });
   return true;
 }
@@ -30,6 +36,7 @@ interface Props {
 
 export function Editor({ viewRef, theme }: Props) {
   const host = useRef<HTMLElement>(null);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     const view = new EditorView({
@@ -44,7 +51,8 @@ export function Editor({ viewRef, theme }: Props) {
             ])
           ),
           basicSetup,
-          rust(),
+          language.support(),
+          lspSlot.of([]),
           themeSlot.of([]),
           popField,
           errorField,
@@ -72,6 +80,11 @@ export function Editor({ viewRef, theme }: Props) {
 
     viewRef.current = view;
     view.focus();
+    connect(language)
+      .then((extension) => {
+        if (viewRef.current === view) view.dispatch({ effects: lspSlot.reconfigure(extension) });
+      })
+      .catch((error) => setNotice(`No code suggestions: ${error}`));
     return () => {
       window.removeEventListener("mouseup", up);
       view.destroy();
@@ -83,5 +96,14 @@ export function Editor({ viewRef, theme }: Props) {
     viewRef.current?.dispatch({ effects: themeSlot.reconfigure(themeExtension(theme)) });
   }, [theme, viewRef]);
 
-  return <main id="editor" ref={host} />;
+  return (
+    <>
+      <main id="editor" ref={host} />
+      {notice && (
+        <div className="notice" onClick={() => setNotice("")}>
+          {notice}
+        </div>
+      )}
+    </>
+  );
 }

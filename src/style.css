@@ -136,6 +136,32 @@ header {
   }
 }
 
+.cm-tooltip {
+  background: var(--bg) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px;
+  font-size: 0.8em;
+  overflow: hidden;
+}
+
+.cm-tooltip-autocomplete ul li {
+  padding: 3px 10px !important;
+}
+
+.notice {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  padding: 10px 14px;
+  font: 13px system-ui, sans-serif;
+  color: #d29922;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 .span-primary {
   background: rgb(248 81 73 / 0.3);
 }

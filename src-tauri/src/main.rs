@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod lsp;
+
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use std::io::{Read, Write};
 use std::{fs, path::PathBuf, sync::Mutex, thread};
@@ -114,8 +116,10 @@ fn run_write(sessions: State<Sessions>, data: String) -> Result<(), String> {
 fn main() {
     tauri::Builder::default()
         .manage(Sessions::default())
+        .manage(lsp::Servers::default())
         .invoke_handler(tauri::generate_handler![
-            pty_spawn, pty_write, pty_resize, check_code, run_code, run_write
+            pty_spawn, pty_write, pty_resize, check_code, run_code, run_write,
+            lsp::lsp_start, lsp::lsp_send
         ])
         .run(tauri::generate_context!())
         .expect("failed to start frame");
