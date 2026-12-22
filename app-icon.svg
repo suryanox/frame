@@ -4,19 +4,22 @@
       <stop stop-color="#202a4a"/>
       <stop offset="1" stop-color="#0b0f1e"/>
     </linearGradient>
-    <linearGradient id="frame" x1="252" y1="220" x2="772" y2="804" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#d4c2ff"/>
-      <stop offset=".48" stop-color="#8c7bff"/>
-      <stop offset="1" stop-color="#48d7e8"/>
+    <linearGradient id="accent" x1="250" y1="220" x2="780" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d5c5ff"/>
+      <stop offset=".5" stop-color="#8e7dff"/>
+      <stop offset="1" stop-color="#49d8e8"/>
     </linearGradient>
   </defs>
   <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
   <rect x="128" y="128" width="768" height="768" rx="184" fill="#080b15" fill-opacity=".28" stroke="#ffffff" stroke-opacity=".07" stroke-width="4"/>
-  <rect x="238" y="208" width="548" height="608" rx="72" fill="#0d111c" stroke="url(#frame)" stroke-width="48"/>
-  <path d="M286 354h452" stroke="#e6edf3" stroke-opacity=".18" stroke-width="8"/>
+  <rect x="208" y="208" width="608" height="608" rx="72" fill="#0d111c" stroke="url(#accent)" stroke-width="42"/>
+  <path d="M256 354h512" stroke="#e6edf3" stroke-opacity=".18" stroke-width="8"/>
   <circle cx="314" cy="290" r="16" fill="#ff7b72"/>
   <circle cx="370" cy="290" r="16" fill="#f2cc60"/>
   <circle cx="426" cy="290" r="16" fill="#7ee787"/>
-  <path d="M370 520h216" stroke="#e6edf3" stroke-width="34" stroke-linecap="round"/>
-  <path d="M370 600h132" stroke="#8c7bff" stroke-width="34" stroke-linecap="round"/>
+  <path d="M284 432h116M284 500h84M284 568h134" stroke="#61dafb" stroke-width="24" stroke-linecap="round"/>
+  <path d="m438 432 42 34-42 34M480 500h64" fill="none" stroke="#d5c5ff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m608 438 82 48-82 48z" fill="#7ee787"/>
+  <path d="M592 636c34-54 80-76 126-74-18 44-46 78-92 94" fill="none" stroke="#f2cc60" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="592" cy="636" r="13" fill="#f2cc60"/>
 </svg>

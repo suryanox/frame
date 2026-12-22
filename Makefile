@@ -1,4 +1,4 @@
-.PHONY: dev run build check clean corepack rust-analyzer manim
+.PHONY: dev run build check clean corepack rust-analyzer manim icons
 
 # Tools installed with pip or uv end up here.
 export PATH := $(HOME)/.local/bin:$(PATH)
@@ -7,10 +7,10 @@ run: dev
 
 # Plain `make` sets everything up as needed, then starts the app.
 .DEFAULT_GOAL := dev
-dev: node_modules src-tauri/icons/icon.png rust-analyzer manim
+dev: node_modules icons rust-analyzer manim
 	yarn tauri dev
 
-build: node_modules src-tauri/icons/icon.png
+build: node_modules icons
 	yarn tauri build
 
 check: node_modules
@@ -24,9 +24,8 @@ node_modules: package.json | corepack
 	yarn install
 	@touch node_modules
 
-src-tauri/icons/icon.png: app-icon.svg | node_modules
+icons: app-icon.svg | node_modules
 	yarn icons
-	@touch $@
 
 # Code suggestions in the editor.
 rust-analyzer:
