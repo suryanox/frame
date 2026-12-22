@@ -1,0 +1,161 @@
+.side-panel {
+  position: fixed;
+  top: var(--head);
+  right: var(--gap);
+  bottom: var(--gap);
+  width: var(--side);
+  padding: 18px;
+  overflow-y: auto;
+  visibility: hidden;
+  transform: translateX(calc(100% + var(--gap)));
+  transition:
+    transform 240ms ease,
+    visibility 240ms;
+}
+
+.side-panel.open {
+  visibility: visible;
+  transform: none;
+}
+
+.side-panel h2 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+.side-panel .status {
+  color: var(--accent);
+}
+
+.packages input {
+  padding: 9px 12px;
+}
+
+.package-form {
+  display: grid;
+  gap: 8px;
+}
+
+.package-form button {
+  font-weight: 650;
+  color: var(--bg);
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.package-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.package {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+.package-name {
+  flex: 1;
+  font-weight: 650;
+}
+
+.package small,
+.package summary {
+  color: var(--muted);
+}
+
+.package > button {
+  padding: 2px 8px;
+}
+
+.package details {
+  width: 100%;
+}
+
+.package summary {
+  cursor: pointer;
+}
+
+.feature {
+  margin: 6px 4px 0 0;
+  padding: 3px 9px;
+  font-size: 12px;
+  border-radius: 99px;
+}
+
+.feature.on {
+  color: var(--accent);
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.animation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.animation .bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.animation h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.animation .play {
+  min-width: 34px;
+  font-weight: 650;
+  color: var(--bg);
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.animation .script {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.animation .cm-editor {
+  font-size: 13px;
+}
+
+.animation .cm-scroller {
+  padding: 10px 4px;
+}
+
+.animation .error {
+  max-height: 30%;
+  overflow: auto;
+}
+
+.animation.collapsed {
+  top: calc(var(--head) + 10px);
+  right: calc(var(--gap) + 10px);
+  bottom: auto;
+  z-index: 8;
+  width: auto;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.animation.collapsed .script,
+.animation.collapsed h2 {
+  display: none;
+}

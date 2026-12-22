@@ -12,20 +12,46 @@ const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) /
 
 export class FadingPen {
   private strokes: Point[][] = [];
+  private canvas: HTMLCanvasElement | null = null;
+  private frame = 0;
+
+  attach(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+  }
+
+  detach() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.canvas = null;
+  }
 
   begin(points: Point[]) {
     this.strokes.push(points);
+    this.schedule();
   }
 
   extend(points: Point[]) {
     this.strokes.at(-1)?.push(...points);
+    this.schedule();
   }
 
   clear() {
     this.strokes = [];
+    this.schedule();
   }
 
-  paint(canvas: HTMLCanvasElement, now: number) {
+  private schedule() {
+    if (this.frame || !this.canvas) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      if (this.paint(performance.now())) this.schedule();
+    });
+  }
+
+  private paint(now: number) {
+    const canvas = this.canvas;
+    if (!canvas) return false;
+
     const box = canvas.getBoundingClientRect();
     const scale = window.devicePixelRatio || 1;
     this.fit(canvas, box, scale);

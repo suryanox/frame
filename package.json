@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "test": "node --test",
     "typecheck": "tsc",
+    "format": "prettier --write src",
     "tauri": "tauri",
     "icons": "tauri icon app-icon.svg"
   },
@@ -39,6 +40,7 @@
     "@vitejs/plugin-react": "^4",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3",
     "typescript": "^5",
     "typescript-eslint": "^8.77.0",
     "vite": "^6"

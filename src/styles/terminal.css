@@ -1,0 +1,68 @@
+.terminal-panel {
+  position: fixed;
+  right: var(--gap);
+  bottom: var(--gap);
+  left: var(--gap);
+  height: var(--term);
+  visibility: hidden;
+  transform: translateY(calc(100% + var(--gap)));
+  transition:
+    transform 240ms ease,
+    visibility 240ms;
+}
+
+.terminal-panel.open {
+  visibility: visible;
+  transform: none;
+}
+
+.with-side .terminal-panel {
+  right: calc(var(--side) + var(--gap) * 2);
+}
+
+.terminal-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 7px 8px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+
+.terminal-tabs button {
+  padding: 4px 12px;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+}
+
+.terminal-tabs button.active {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.terminal-tabs .minimize {
+  margin-left: auto;
+}
+
+.terminal-output,
+.terminal-shell {
+  position: absolute;
+  inset: 52px 8px 10px 18px;
+}
+
+.terminal-panel[data-view="output"] .terminal-shell,
+.terminal-panel[data-view="shell"] .terminal-output {
+  visibility: hidden;
+}
+
+.restore {
+  position: fixed;
+  right: calc(var(--gap) * 2);
+  bottom: calc(var(--gap) * 2);
+  z-index: 10;
+  box-shadow: var(--shadow);
+}
+
+.with-side .restore {
+  right: calc(var(--side) + var(--gap) * 3);
+}

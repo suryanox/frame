@@ -1,0 +1,139 @@
+.editor {
+  height: calc(100% - var(--head) - var(--gap));
+  margin: 0 var(--gap);
+  transition:
+    height 240ms ease,
+    margin 240ms ease;
+}
+
+.with-terminal .editor {
+  height: calc(100% - var(--head) - var(--term) - var(--gap) * 2);
+}
+
+.with-side .editor {
+  margin-right: calc(var(--side) + var(--gap) * 2);
+}
+
+.cm-editor {
+  height: 100%;
+  font-size: 20px;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-editor,
+.cm-gutters {
+  background: var(--bg) !important;
+}
+
+.cm-scroller {
+  padding: 16px 12px 24px;
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  font-variant-ligatures: none;
+  line-height: 1.7;
+}
+
+.cm-gutters {
+  padding-right: 8px;
+  opacity: 0.55;
+}
+
+.cm-activeLine {
+  background: var(--soft) !important;
+  border-radius: 6px;
+}
+
+.cm-activeLineGutter {
+  background: transparent !important;
+}
+
+.cm-line {
+  transition: opacity 200ms;
+}
+
+.cm-tooltip {
+  overflow: hidden;
+  font-size: 0.8em;
+  background: color-mix(in srgb, var(--bg), var(--fg) 5%) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.cm-tooltip-autocomplete ul li {
+  padding: 4px 10px !important;
+}
+
+.presenting .cm-line:not(.lit) {
+  opacity: 0.25;
+}
+
+.presenting .cm-activeLine {
+  background: transparent !important;
+}
+
+.presenting .cm-selectionBackground {
+  display: none;
+}
+
+.pop {
+  font-size: 1.35em;
+  animation: pop 220ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.pop .pop {
+  font-size: 1em;
+}
+
+@keyframes pop {
+  from {
+    font-size: 1em;
+  }
+}
+
+.span-primary {
+  background: rgb(248 81 73 / 0.3);
+}
+
+.span-secondary {
+  background: rgb(56 139 253 / 0.3);
+}
+
+.error-title,
+.error-note {
+  font-size: 0.8em;
+  white-space: pre-wrap;
+  animation: appear 220ms ease-out;
+}
+
+.error-title {
+  padding-block: 4px;
+  font-weight: bold;
+  color: #ff7b72;
+}
+
+.error-note.primary {
+  color: #ff7b72;
+}
+
+.error-note.secondary {
+  color: #79c0ff;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.notice {
+  position: fixed;
+  right: 24px;
+  bottom: 64px;
+  z-index: 20;
+  color: #d29922;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}

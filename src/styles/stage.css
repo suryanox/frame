@@ -1,0 +1,125 @@
+.stage {
+  position: fixed;
+  top: var(--head);
+  right: var(--gap);
+  bottom: var(--gap);
+  left: var(--gap);
+  z-index: 5;
+  background: #000;
+  transition:
+    right 240ms ease,
+    bottom 240ms ease;
+}
+
+.with-side .stage {
+  right: calc(var(--side) + var(--gap) * 2);
+}
+
+.with-terminal .stage {
+  bottom: calc(var(--term) + var(--gap) * 2);
+}
+
+.stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.stage-close {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 30px;
+  padding: 4px 0;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(8px);
+}
+
+.pen-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pen-canvas.active {
+  pointer-events: auto;
+  touch-action: none;
+  cursor:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='5' fill='%23ff3b30' stroke='white' stroke-width='1.5'/></svg>")
+      12 12,
+    crosshair;
+}
+
+.controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 14px 12px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms;
+}
+
+.stage:hover .controls {
+  opacity: 1;
+}
+
+.stage:hover .controls > * {
+  pointer-events: auto;
+}
+
+.stage.drawing .controls {
+  opacity: 0;
+}
+
+.stage.drawing .controls > * {
+  pointer-events: none;
+}
+
+.controls button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: rgb(255 255 255 / 0.14);
+  border-radius: 99px;
+}
+
+.progress {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 18px;
+  cursor: pointer;
+}
+
+.progress::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: rgb(255 255 255 / 0.2);
+  border-radius: 4px;
+}
+
+.progress-fill {
+  position: relative;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: height 120ms;
+}
+
+.progress:hover .progress-fill,
+.progress:hover::before {
+  height: 8px;
+}

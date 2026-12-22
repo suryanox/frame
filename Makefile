@@ -1,4 +1,4 @@
-.PHONY: dev run build check clean corepack rust-analyzer manim icons
+.PHONY: dev run build check lint test fmt clean corepack rust-analyzer manim icons
 
 # Tools installed with pip or uv end up here.
 export PATH := $(HOME)/.local/bin:$(PATH)
@@ -13,8 +13,20 @@ dev: node_modules icons rust-analyzer manim
 build: node_modules icons
 	yarn tauri build
 
-check: node_modules
+check: lint test
 	yarn typecheck
+
+lint: node_modules icons
+	yarn lint --max-warnings=0
+	cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+
+test: node_modules icons
+	yarn test
+	cargo test --manifest-path src-tauri/Cargo.toml
+
+fmt: node_modules
+	yarn format
+	cargo fmt --manifest-path src-tauri/Cargo.toml
 
 # Yarn 4 comes with Node through corepack.
 corepack:

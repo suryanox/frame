@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
 import "@fontsource/jetbrains-mono";
-import "./styles/base.css";
+import { App } from "./App";
+import "./styles/index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);

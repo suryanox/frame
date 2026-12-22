@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { cx } from "../../lib/cx";
 import { FadingPen, type Point } from "./pen";
 
@@ -8,36 +8,30 @@ interface Props {
   onDrawing: (drawing: boolean) => void;
 }
 
-function pointsFrom(event: PointerEvent<HTMLCanvasElement>, fast: boolean): Point[] {
+function pointsFrom(event: PointerEvent<HTMLCanvasElement>, coalesce: boolean): Point[] {
   const box = event.currentTarget.getBoundingClientRect();
-  const coalesced = fast ? (event.nativeEvent.getCoalescedEvents?.() ?? []) : [];
+  const coalesced = coalesce ? (event.nativeEvent.getCoalescedEvents?.() ?? []) : [];
   const events = coalesced.length > 0 ? coalesced : [event.nativeEvent];
-  return events.map((e) => ({ x: e.clientX - box.left, y: e.clientY - box.top, t: performance.now() }));
+  return events.map((e) => ({
+    x: e.clientX - box.left,
+    y: e.clientY - box.top,
+    t: performance.now(),
+  }));
 }
 
 export function PenCanvas({ active, resetKey, onDrawing }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const frame = useRef(0);
   const drawing = useRef(false);
   const [pen] = useState(() => new FadingPen());
 
-  const schedule = useCallback(() => {
-    if (!frame.current) {
-      const paint = () => {
-        frame.current = 0;
-        const canvas = canvasRef.current;
-        if (canvas && pen.paint(canvas, performance.now())) frame.current = requestAnimationFrame(paint);
-      };
-      frame.current = requestAnimationFrame(paint);
-    }
+  useEffect(() => {
+    pen.attach(canvasRef.current!);
+    return () => pen.detach();
   }, [pen]);
 
   useEffect(() => {
     pen.clear();
-    schedule();
-  }, [pen, resetKey, schedule]);
-
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  }, [pen, resetKey]);
 
   function begin(event: PointerEvent<HTMLCanvasElement>) {
     if (!active) return;
@@ -45,13 +39,10 @@ export function PenCanvas({ active, resetKey, onDrawing }: Props) {
     drawing.current = true;
     onDrawing(true);
     pen.begin(pointsFrom(event, false));
-    schedule();
   }
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
-    if (!drawing.current) return;
-    pen.extend(pointsFrom(event, true));
-    schedule();
+    if (drawing.current) pen.extend(pointsFrom(event, true));
   }
 
   function end() {

@@ -1,121 +1,88 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import type { EditorView } from "@codemirror/view";
-import { Editor } from "./components/Editor";
-import { Header } from "./components/Header";
-import { TerminalPanel } from "./components/terminal/TerminalPanel";
-import { PackagesPanel } from "./components/packages/PackagesPanel";
 import { AnimationPanel } from "./components/animation/AnimationPanel";
 import { AnimationStage } from "./components/animation/AnimationStage";
-import { useRun } from "./hooks/useRun";
+import { Editor } from "./components/Editor";
+import { Header } from "./components/Header";
+import { PackagesPanel } from "./components/packages/PackagesPanel";
+import { TerminalPanel } from "./components/terminal/TerminalPanel";
 import { usePanel } from "./hooks/usePanel";
-import { palette, isThemeName, type ThemeName } from "./editor/theme";
+import { useRun } from "./hooks/useRun";
+import { useShortcuts } from "./hooks/useShortcuts";
+import { useSide } from "./hooks/useSide";
+import { useTheme } from "./hooks/useTheme";
+import { useVideoUrl } from "./hooks/useVideoUrl";
+import { cx } from "./lib/cx";
 import type { Terminals } from "./terminal/terminals";
-
-type Side = "packages" | "animation" | null;
-
-function savedTheme(): ThemeName {
-  const saved = localStorage.getItem("theme");
-  return isThemeName(saved) ? saved : "GitHub Dark";
-}
 
 export function App() {
   const viewRef = useRef<EditorView | null>(null);
   const terminalsRef = useRef<Promise<Terminals> | null>(null);
-  const [theme, setTheme] = useState(savedTheme);
+
+  const [theme, setTheme] = useTheme();
   const [panel, panelActions] = usePanel();
-  const [side, setSide] = useState<Side>(null);
-  const [scriptHidden, setScriptHidden] = useState(false);
-  const [video, setVideo] = useState("");
+  const side = useSide();
+  const [video, setVideo] = useVideoUrl();
   const run = useRun({ viewRef, terminalsRef, panel: panelActions });
 
-  function showVideo(url: string) {
-    if (video) URL.revokeObjectURL(video);
-    setVideo(url);
-    // The animation takes the place of the code, with the terminal out of the way.
-    if (url) {
-      // Space belongs to the video now, not to a button or the editor behind it.
-      (document.activeElement as HTMLElement | null)?.blur();
-      panelActions.hide();
-    }
-  }
-
-  // Running code brings the code back.
   const runCode = useCallback(() => {
     setVideo("");
     return run();
-  }, [run]);
+  }, [run, setVideo]);
 
-  useEffect(() => {
-    const p = palette(theme);
-    const root = document.documentElement.style;
-    root.setProperty("--bg", p.bg);
-    root.setProperty("--fg", p.fg);
-    root.setProperty("--accent", p.func);
-    root.setProperty("--shade", p.light ? "6%" : "45%");
-    root.colorScheme = p.light ? "light" : "dark";
-    localStorage.setItem("theme", theme);
-  }, [theme]);
+  const toggleShell = useCallback(() => {
+    if (panel.open) viewRef.current?.focus();
+    panelActions.toggleShell();
+  }, [panel.open, panelActions]);
 
-  // Cmd+R runs, Cmd+J shows or hides the terminal.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
-      if (!e.metaKey || (key !== "r" && key !== "j")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (key === "r") {
-        runCode();
-        return;
-      }
-      if (panel.open) viewRef.current?.focus();
-      panelActions.toggleShell();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [panel, panelActions, runCode]);
+  useShortcuts({ onRun: runCode, onToggleShell: toggleShell });
 
-  function changeTheme(next: ThemeName) {
-    setTheme(next);
+  function showVideo(url: string) {
+    (document.activeElement as HTMLElement | null)?.blur();
+    panelActions.hide();
+    setVideo(url);
+  }
+
+  function minimizeTerminal() {
+    panelActions.hide();
     viewRef.current?.focus();
   }
 
-  const toggle = (name: Exclude<Side, null>) => {
-    // With the script hidden, the Animation button brings the script back.
-    if (name === "animation" && side === name && scriptHidden) setScriptHidden(false);
-    else setSide(side === name ? null : name);
-  };
-  // A hidden script leaves the whole width to the animation.
-  const sideTakesSpace = side === "packages" || (side === "animation" && !scriptHidden);
-  const classes = ["app", panel.open && "with-terminal", sideTakesSpace && "with-side", side === "animation" && "wide"];
-
   return (
-    <div className={classes.filter(Boolean).join(" ")}>
+    <div
+      className={cx(
+        "app",
+        panel.open && "with-terminal",
+        side.takesSpace && "with-side",
+        side.side === "animation" && "wide",
+      )}
+    >
       <Header
         theme={theme}
-        onTheme={changeTheme}
+        onTheme={(next) => {
+          setTheme(next);
+          viewRef.current?.focus();
+        }}
         onRun={runCode}
-        onPackages={() => toggle("packages")}
-        onAnimation={() => toggle("animation")}
+        onAnimation={() => side.toggle("animation")}
+        onPackages={() => side.toggle("packages")}
       />
-      <PackagesPanel open={side === "packages"} />
+      <PackagesPanel open={side.side === "packages"} />
       <AnimationPanel
-        open={side === "animation"}
-        hidden={scriptHidden}
+        open={side.side === "animation"}
+        hidden={side.scriptHidden}
         theme={theme}
-        onToggleScript={() => setScriptHidden(!scriptHidden)}
+        onToggleScript={side.toggleScript}
         onVideo={showVideo}
       />
       <Editor viewRef={viewRef} theme={theme} />
-      <AnimationStage url={video} onClose={() => showVideo("")} />
+      {video && <AnimationStage key={video} url={video} onClose={() => setVideo("")} />}
       <TerminalPanel
         panel={panel}
+        actions={panelActions}
         theme={theme}
         terminalsRef={terminalsRef}
-        actions={panelActions}
-        onMinimize={() => {
-          panelActions.hide();
-          viewRef.current?.focus();
-        }}
+        onMinimize={minimizeTerminal}
       />
     </div>
   );

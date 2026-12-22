@@ -1,35 +1,26 @@
-use std::{fs, path::PathBuf, process::Command, process::Output};
+use crate::{error::Result, project};
+use std::process::{Command, Output};
 
-pub const MANIFEST: &str = "[package]\nname = \"scratch\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[[bin]]\nname = \"scratch\"\npath = \"main.rs\"\n\n[workspace]\n";
-
-pub fn ensure_project() -> Result<PathBuf, String> {
-    let dir = crate::run_dir();
-    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    for (name, content) in [("Cargo.toml", MANIFEST), ("main.rs", "fn main() {}\n")] {
-        if !dir.join(name).exists() {
-            fs::write(dir.join(name), content).map_err(|e| e.to_string())?;
-        }
-    }
-    Ok(dir)
-}
-
-fn cargo(args: &[&str]) -> Result<Output, String> {
+fn cargo(args: &[&str]) -> Result<Output> {
     let output = Command::new("cargo")
         .args(args)
-        .current_dir(ensure_project()?)
-        .output()
-        .map_err(|e| e.to_string())?;
+        .current_dir(project::ensure()?)
+        .output()?;
+
     if output.status.success() {
         Ok(output)
     } else {
-        Err(String::from_utf8_lossy(&output.stderr).into_owned())
+        Err(String::from_utf8_lossy(&output.stderr).into_owned().into())
     }
 }
 
-fn valid(name: &str) -> Result<(), String> {
-    let start = name.starts_with(|c: char| c.is_ascii_alphanumeric());
-    let rest = name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
-    if start && rest {
+fn validate_name(name: &str) -> Result<()> {
+    let starts_well = name.starts_with(|c: char| c.is_ascii_alphanumeric());
+    let only_valid = name
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'));
+
+    if starts_well && only_valid {
         Ok(())
     } else {
         Err("that is not a package name".into())
@@ -37,27 +28,53 @@ fn valid(name: &str) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn list_packages() -> Result<String, String> {
+pub async fn list_packages() -> Result<String> {
     let metadata = cargo(&["metadata", "--format-version", "1"])?;
     Ok(String::from_utf8_lossy(&metadata.stdout).into_owned())
 }
 
 #[tauri::command]
-pub async fn add_package(name: String, version: String, features: String) -> Result<(), String> {
-    valid(&name)?;
-    let spec = if version.is_empty() { name } else { format!("{name}@{version}") };
-    let flag = format!("--features={features}");
+pub async fn add_package(name: String, version: String, features: String) -> Result<()> {
+    validate_name(&name)?;
+
+    let spec = if version.is_empty() {
+        name
+    } else {
+        format!("{name}@{version}")
+    };
+    let features_flag = format!("--features={features}");
     let mut args = vec!["add", spec.as_str()];
     if !features.is_empty() {
-        args.push(&flag);
+        args.push(&features_flag);
     }
     cargo(&args)?;
+
     let _ = cargo(&["build", "--target-dir", "target"]);
     Ok(())
 }
 
 #[tauri::command]
-pub async fn remove_package(name: String) -> Result<(), String> {
-    valid(&name)?;
-    cargo(&["remove", &name]).map(|_| ())
+pub async fn remove_package(name: String) -> Result<()> {
+    validate_name(&name)?;
+    cargo(&["remove", &name])?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_name;
+
+    #[test]
+    fn accepts_ordinary_package_names() {
+        for name in ["tokio", "serde_json", "tracing-subscriber", "base64"] {
+            assert!(validate_name(name).is_ok(), "{name}");
+        }
+    }
+
+    #[test]
+    fn rejects_anything_cargo_could_read_as_an_option() {
+        for name in ["", "--path", "-x", "a b", "tokio;rm", "../evil"] {
+            assert!(validate_name(name).is_err(), "{name}");
+        }
+    }
 }

@@ -818,9 +818,10 @@ dependencies = [
 
 [[package]]
 name = "frame"
-version = "1.0.0"
+version = "0.1.0"
 dependencies = [
  "portable-pty",
+ "serde",
  "tauri",
  "tauri-build",
 ]

@@ -1,0 +1,32 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--head);
+  padding: 0 var(--gap) 0 88px;
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.file {
+  margin-right: auto;
+  padding: 4px 10px;
+  color: var(--muted);
+  background: var(--soft);
+  border-radius: 99px;
+}
+
+.run-button {
+  color: #fff;
+  background: linear-gradient(180deg, #2fbf5b, #1f8f42);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgb(46 190 90 / 0.35);
+}
+
+.run-button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #38d068, #249b49);
+}
