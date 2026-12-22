@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Check out source history
         uses: actions/checkout@v4
@@ -26,6 +26,9 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --immutable
+
+      - name: Verify Apple Silicon runner
+        run: test "$(uname -m)" = "arm64"
 
       - name: Check for a version increase
         id: version
