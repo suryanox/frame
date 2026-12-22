@@ -1,6 +1,6 @@
 use crate::{error::Result, project};
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::{path::PathBuf, sync::Mutex, thread};
 use tauri::{AppHandle, Emitter, State};
@@ -90,9 +90,7 @@ pub fn lsp_start(app: AppHandle, servers: State<Servers>, language: String) -> R
 #[tauri::command]
 pub fn lsp_send(servers: State<Servers>, language: String, message: String) -> Result<()> {
     let mut servers = servers.0.lock()?;
-    let (_, stdin) = servers
-        .get_mut(&language)
-        .ok_or("server is not running")?;
+    let (_, stdin) = servers.get_mut(&language).ok_or("server is not running")?;
     write!(stdin, "Content-Length: {}\r\n\r\n{message}", message.len())?;
     stdin.flush()?;
     Ok(())

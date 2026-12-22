@@ -24,7 +24,7 @@ export function AnimationPanel({ open, hidden, theme, onToggleScript, onVideo }:
     setBusy(true);
     setError("");
     try {
-    const video = await api.renderAnimation(script);
+      const video = await api.renderAnimation(script);
       onVideo(URL.createObjectURL(new Blob([video], { type: "video/mp4" })));
     } catch (e) {
       setError(String(e));

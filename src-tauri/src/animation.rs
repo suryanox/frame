@@ -13,8 +13,7 @@ fn newest_video(dir: &Path, since: SystemTime) -> Option<(SystemTime, PathBuf)> 
         .filter_map(|entry| {
             let path = entry.path();
             if path.is_dir() {
-                return (entry.file_name() != PARTIAL_FILES)
-                    .then(|| newest_video(&path, since))?;
+                return (entry.file_name() != PARTIAL_FILES).then(|| newest_video(&path, since))?;
             }
             let modified = entry.metadata().ok()?.modified().ok()?;
             (path.extension()? == "mp4" && modified >= since).then_some((modified, path))

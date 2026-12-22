@@ -31,7 +31,9 @@ class Note extends WidgetType {
 
 function position(doc: Text, lineNumber: number, column: number) {
   const line = doc.line(Math.min(lineNumber, doc.lines));
-  const before = Array.from(line.text).slice(0, column - 1).join("");
+  const before = Array.from(line.text)
+    .slice(0, column - 1)
+    .join("");
   return line.from + before.length;
 }
 
@@ -63,7 +65,9 @@ function decorate(doc: Text, { title, spans }: CodeError) {
   ];
 
   const litLines = new Set(
-    spans.flatMap((s) => Array.from({ length: s.line_end - s.line_start + 1 }, (_, i) => s.line_start + i)),
+    spans.flatMap((s) =>
+      Array.from({ length: s.line_end - s.line_start + 1 }, (_, i) => s.line_start + i),
+    ),
   );
   for (const number of litLines) {
     ranges.push(Decoration.line({ class: "lit" }).range(doc.line(number).from));
@@ -77,7 +81,9 @@ export const errorField = StateField.define<DecorationSet>({
     if (transaction.docChanged) decorations = Decoration.none;
     for (const effect of transaction.effects) {
       if (effect.is(setError)) {
-        decorations = effect.value ? decorate(transaction.state.doc, effect.value) : Decoration.none;
+        decorations = effect.value
+          ? decorate(transaction.state.doc, effect.value)
+          : Decoration.none;
       }
     }
     return decorations;
