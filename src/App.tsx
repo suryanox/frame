@@ -2,29 +2,31 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditorView } from "@codemirror/view";
 import { Editor } from "./components/Editor";
 import { Header } from "./components/Header";
-import { TerminalPanel, type Panel, type Terminals } from "./components/TerminalPanel";
-import { PackagesPanel } from "./components/PackagesPanel";
-import { AnimationPanel } from "./components/AnimationPanel";
-import { AnimationStage } from "./components/AnimationStage";
+import { TerminalPanel } from "./components/terminal/TerminalPanel";
+import { PackagesPanel } from "./components/packages/PackagesPanel";
+import { AnimationPanel } from "./components/animation/AnimationPanel";
+import { AnimationStage } from "./components/animation/AnimationStage";
 import { useRun } from "./hooks/useRun";
-import { palette, themes, type ThemeName } from "./editor/theme";
+import { usePanel } from "./hooks/usePanel";
+import { palette, isThemeName, type ThemeName } from "./editor/theme";
+import type { Terminals } from "./terminal/terminals";
 
 type Side = "packages" | "animation" | null;
 
 function savedTheme(): ThemeName {
   const saved = localStorage.getItem("theme");
-  return saved && saved in themes ? (saved as ThemeName) : "GitHub Dark";
+  return isThemeName(saved) ? saved : "GitHub Dark";
 }
 
 export function App() {
   const viewRef = useRef<EditorView | null>(null);
-  const terminalsRef = useRef<Terminals | null>(null);
+  const terminalsRef = useRef<Promise<Terminals> | null>(null);
   const [theme, setTheme] = useState(savedTheme);
-  const [panel, setPanel] = useState<Panel>({ open: false, view: "output" });
+  const [panel, panelActions] = usePanel();
   const [side, setSide] = useState<Side>(null);
   const [scriptHidden, setScriptHidden] = useState(false);
   const [video, setVideo] = useState("");
-  const run = useRun(viewRef, terminalsRef, setPanel);
+  const run = useRun({ viewRef, terminalsRef, panel: panelActions });
 
   function showVideo(url: string) {
     if (video) URL.revokeObjectURL(video);
@@ -33,7 +35,7 @@ export function App() {
     if (url) {
       // Space belongs to the video now, not to a button or the editor behind it.
       (document.activeElement as HTMLElement | null)?.blur();
-      setPanel((p) => ({ ...p, open: false }));
+      panelActions.hide();
     }
   }
 
@@ -41,7 +43,7 @@ export function App() {
   const runCode = useCallback(() => {
     setVideo("");
     return run();
-  }, [run]);
+  }, [panelActions, run]);
 
   useEffect(() => {
     const p = palette(theme);
@@ -66,11 +68,11 @@ export function App() {
         return;
       }
       if (panel.open) viewRef.current?.focus();
-      setPanel(panel.open ? { ...panel, open: false } : { open: true, view: "shell" });
+      panelActions.toggleShell();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [panel, runCode]);
+  }, [panel, panelActions, runCode]);
 
   function changeTheme(next: ThemeName) {
     setTheme(next);
@@ -109,12 +111,11 @@ export function App() {
         panel={panel}
         theme={theme}
         terminalsRef={terminalsRef}
+        actions={panelActions}
         onMinimize={() => {
-          setPanel({ ...panel, open: false });
+          panelActions.hide();
           viewRef.current?.focus();
         }}
-        onRestore={() => setPanel({ ...panel, open: true })}
-        onView={(view) => setPanel({ open: true, view })}
       />
     </div>
   );

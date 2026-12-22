@@ -92,23 +92,23 @@ button:disabled {
   outline-offset: 1px;
 }
 
-header #run {
+header .run-button {
   color: #fff;
   background: linear-gradient(180deg, #2fbf5b, #1f8f42);
   border-color: transparent;
   box-shadow: 0 4px 14px rgb(46 190 90 / 0.35);
 }
 
-header #run:hover {
+header .run-button:hover {
   background: linear-gradient(180deg, #38d068, #249b49);
 }
 
 /* Panels */
-#editor,
-#terminal,
-#packages,
-#animation,
-#stage {
+.editor,
+.terminal-panel,
+.packages,
+.animation,
+.stage {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -117,21 +117,21 @@ header #run:hover {
   box-sizing: border-box;
 }
 
-#editor {
+.editor {
   height: calc(100% - var(--head) - var(--gap));
   margin: 0 var(--gap);
   transition: height 240ms ease, margin 240ms ease;
 }
 
-.with-terminal #editor {
+.with-terminal .editor {
   height: calc(100% - var(--head) - var(--term) - var(--gap) * 2);
 }
 
-.with-side #editor {
+.with-side .editor {
   margin-right: calc(var(--side) + var(--gap) * 2);
 }
 
-#terminal {
+.terminal-panel {
   position: fixed;
   left: var(--gap);
   right: var(--gap);
@@ -142,18 +142,17 @@ header #run:hover {
   transition: transform 240ms ease, visibility 240ms;
 }
 
-.with-side #terminal {
+.with-side .terminal-panel {
   right: calc(var(--side) + var(--gap) * 2);
 }
 
-#terminal.open,
-#packages.open,
-#animation.open {
+.terminal-panel.open,
+.side-panel.open {
   transform: none;
   visibility: visible;
 }
 
-.tabs {
+.terminal-tabs {
   display: flex;
   gap: 4px;
   padding: 7px 8px;
@@ -161,30 +160,30 @@ header #run:hover {
   border-bottom: 1px solid var(--line);
 }
 
-.tabs button {
+.terminal-tabs button {
   padding: 4px 12px;
   color: var(--muted);
   background: transparent;
   border-color: transparent;
 }
 
-.tabs button.active {
+.terminal-tabs button.active {
   color: var(--fg);
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.tabs .minimize {
+.terminal-tabs .minimize {
   margin-left: auto;
 }
 
-#output,
-#shell {
+.terminal-output,
+.terminal-shell {
   position: absolute;
   inset: 52px 8px 10px 18px;
 }
 
-#terminal[data-view="output"] #shell,
-#terminal[data-view="shell"] #output {
+.terminal-panel[data-view="output"] .terminal-shell,
+.terminal-panel[data-view="shell"] .terminal-output {
   visibility: hidden;
 }
 
@@ -201,8 +200,8 @@ header #run:hover {
 }
 
 /* Packages */
-#packages,
-#animation {
+.packages,
+.animation {
   position: fixed;
   top: var(--head);
   right: var(--gap);
@@ -215,44 +214,44 @@ header #run:hover {
   transition: transform 240ms ease, visibility 240ms;
 }
 
-#packages h2 {
+.packages h2 {
   margin: 0 0 14px;
   font-size: 15px;
 }
 
-#packages form {
+.packages form {
   display: grid;
   gap: 8px;
 }
 
-#packages input {
+.packages input {
   padding: 9px 12px;
 }
 
-#packages form button {
+.packages form button {
   color: var(--bg);
   background: var(--accent);
   border-color: transparent;
   font-weight: 650;
 }
 
-#packages p {
+.packages p {
   color: var(--accent);
 }
 
-#packages pre {
+.packages pre {
   white-space: pre-wrap;
   color: #ff7b72;
 }
 
-#packages ul {
+.packages ul {
   display: grid;
   gap: 8px;
   padding: 0;
   list-style: none;
 }
 
-#packages li {
+.packages li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -263,36 +262,36 @@ header #run:hover {
   border-radius: 11px;
 }
 
-#packages li span {
+.packages li span {
   flex: 1;
   font-weight: 650;
 }
 
-#packages small,
-#packages summary {
+.packages small,
+.packages summary {
   color: var(--muted);
 }
 
-#packages li > button {
+.packages li > button {
   padding: 2px 8px;
 }
 
-#packages details {
+.packages details {
   width: 100%;
 }
 
-#packages summary {
+.packages summary {
   cursor: pointer;
 }
 
-#packages .feature {
+.packages .feature {
   margin: 6px 4px 0 0;
   padding: 3px 9px;
   border-radius: 99px;
   font-size: 12px;
 }
 
-#packages .feature.on {
+.packages .feature.on {
   opacity: 1;
   color: var(--accent);
   border-color: var(--accent);
@@ -303,7 +302,7 @@ header #run:hover {
   --side: 440px;
 }
 
-#stage {
+.stage {
   position: fixed;
   top: var(--head);
   left: var(--gap);
@@ -311,25 +310,30 @@ header #run:hover {
   bottom: var(--gap);
   z-index: 5;
   background: #000;
+  visibility: hidden;
   transition: right 240ms ease, bottom 240ms ease;
 }
 
-.with-side #stage {
+.stage.open {
+  visibility: visible;
+}
+
+.with-side .stage {
   right: calc(var(--side) + var(--gap) * 2);
 }
 
-.with-terminal #stage {
+.with-terminal .stage {
   bottom: calc(var(--term) + var(--gap) * 2);
 }
 
-#stage video {
+.stage video {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
 /* A thin timeline in place of the browser's controls. */
-#stage video {
+.stage video {
   cursor: pointer;
 }
 
@@ -349,25 +353,25 @@ header #run:hover {
   transition: opacity 150ms;
 }
 
-#stage:hover .controls {
+.stage:hover .controls {
   opacity: 1;
 }
 
 /* The bar itself never blocks drawing; only its buttons take clicks, and only when shown. */
-#stage:hover .controls > * {
+.stage:hover .controls > * {
   pointer-events: auto;
 }
 
-#stage.drawing .controls {
+.stage.drawing .controls {
   opacity: 0;
 }
 
-#stage.drawing .controls > * {
+.stage.drawing .controls > * {
   pointer-events: none;
 }
 
 /* The pen draws on a clear sheet over the video. */
-#stage canvas {
+.stage canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -375,13 +379,13 @@ header #run:hover {
   pointer-events: none;
 }
 
-#stage canvas.pen {
+.stage canvas.active {
   pointer-events: auto;
   touch-action: none;
   cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='5' fill='%23ff3b30' stroke='white' stroke-width='1.5'/></svg>") 12 12, crosshair;
 }
 
-#stage .controls button {
+.stage .controls button {
   position: static;
   width: 34px;
   height: 34px;
@@ -422,7 +426,7 @@ header #run:hover {
   height: 8px;
 }
 
-#stage button {
+.stage .stage-close {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -432,25 +436,25 @@ header #run:hover {
   backdrop-filter: blur(8px);
 }
 
-#animation {
+.animation {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-#animation .bar {
+.animation .bar {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-#animation h2 {
+.animation h2 {
   flex: 1;
   margin: 0;
   font-size: 15px;
 }
 
-#animation .play {
+.animation .play {
   min-width: 34px;
   color: var(--bg);
   background: var(--accent);
@@ -458,7 +462,7 @@ header #run:hover {
   font-weight: 650;
 }
 
-#animation .script {
+.animation .script {
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -466,15 +470,15 @@ header #run:hover {
   border-radius: 10px;
 }
 
-#animation .cm-editor {
+.animation .cm-editor {
   font-size: 13px;
 }
 
-#animation .cm-scroller {
+.animation .cm-scroller {
   padding: 10px 4px;
 }
 
-#animation pre {
+.animation pre {
   max-height: 30%;
   margin: 0;
   overflow: auto;
@@ -483,7 +487,7 @@ header #run:hover {
 }
 
 /* With the script hidden, only a small toolbar is left over the video. */
-#animation.collapsed {
+.animation.collapsed {
   top: calc(var(--head) + 10px);
   right: calc(var(--gap) + 10px);
   bottom: auto;
@@ -496,8 +500,8 @@ header #run:hover {
   box-shadow: none;
 }
 
-#animation.collapsed .script,
-#animation.collapsed h2 {
+.animation.collapsed .script,
+.animation.collapsed h2 {
   display: none;
 }
 

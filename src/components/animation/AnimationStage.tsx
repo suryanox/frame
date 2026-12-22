@@ -42,7 +42,7 @@ export function AnimationStage({ url, onClose }: Props) {
   }, [playing, toggle]);
 
   return (
-    <div className={cx("stage", (pen || drawing) && "drawing")}>
+    <div className={cx("stage", url && "open", (pen || drawing) && "drawing")}>
       <video src={url} autoPlay disablePictureInPicture onClick={toggle} {...videoProps} />
       <PenCanvas active={pen} resetKey={plays} onDrawing={setDrawing} />
       <PlayerControls playing={playing} progress={progress} onToggle={toggle} onSeek={seek} />
