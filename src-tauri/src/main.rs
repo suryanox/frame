@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod animation;
 mod lsp;
 mod packages;
 
@@ -119,7 +120,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             pty_spawn, pty_write, pty_resize, check_code, run_code, run_write,
             lsp::lsp_start, lsp::lsp_send,
-            packages::list_packages, packages::add_package, packages::remove_package
+            packages::list_packages, packages::add_package, packages::remove_package,
+            animation::render_animation
         ])
         .run(tauri::generate_context!())
         .expect("failed to start frame");

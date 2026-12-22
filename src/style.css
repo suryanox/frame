@@ -106,7 +106,9 @@ header #run:hover {
 /* Panels */
 #editor,
 #terminal,
-#packages {
+#packages,
+#animation,
+#stage {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -125,7 +127,7 @@ header #run:hover {
   height: calc(100% - var(--head) - var(--term) - var(--gap) * 2);
 }
 
-.with-packages #editor {
+.with-side #editor {
   margin-right: calc(var(--side) + var(--gap) * 2);
 }
 
@@ -140,12 +142,13 @@ header #run:hover {
   transition: transform 240ms ease, visibility 240ms;
 }
 
-.with-packages #terminal {
+.with-side #terminal {
   right: calc(var(--side) + var(--gap) * 2);
 }
 
 #terminal.open,
-#packages.open {
+#packages.open,
+#animation.open {
   transform: none;
   visibility: visible;
 }
@@ -193,12 +196,13 @@ header #run:hover {
   box-shadow: var(--shadow);
 }
 
-.with-packages .restore {
+.with-side .restore {
   right: calc(var(--side) + var(--gap) * 3);
 }
 
 /* Packages */
-#packages {
+#packages,
+#animation {
   position: fixed;
   top: var(--head);
   right: var(--gap);
@@ -292,6 +296,182 @@ header #run:hover {
   opacity: 1;
   color: var(--accent);
   border-color: var(--accent);
+}
+
+/* Animation */
+.wide {
+  --side: 440px;
+}
+
+#stage {
+  position: fixed;
+  top: var(--head);
+  left: var(--gap);
+  right: var(--gap);
+  bottom: var(--gap);
+  z-index: 5;
+  background: #000;
+  transition: right 240ms ease, bottom 240ms ease;
+}
+
+.with-side #stage {
+  right: calc(var(--side) + var(--gap) * 2);
+}
+
+.with-terminal #stage {
+  bottom: calc(var(--term) + var(--gap) * 2);
+}
+
+#stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A thin timeline in place of the browser's controls. */
+#stage video {
+  cursor: pointer;
+}
+
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 14px 12px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
+  /* Only visible while the pointer is over the video. */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms;
+}
+
+#stage:hover .controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#stage .controls button {
+  position: static;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.progress {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.progress::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.progress div {
+  position: relative;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: height 120ms;
+}
+
+.progress:hover div,
+.progress:hover::before {
+  height: 8px;
+}
+
+#stage button {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 30px;
+  padding: 4px 0;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(8px);
+}
+
+#animation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#animation .bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#animation h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+}
+
+#animation .play {
+  min-width: 34px;
+  color: var(--bg);
+  background: var(--accent);
+  border-color: transparent;
+  font-weight: 650;
+}
+
+#animation .script {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+#animation .cm-editor {
+  font-size: 13px;
+}
+
+#animation .cm-scroller {
+  padding: 10px 4px;
+}
+
+#animation pre {
+  max-height: 30%;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  color: #ff7b72;
+}
+
+/* With the script hidden, only a small toolbar is left over the video. */
+#animation.collapsed {
+  top: calc(var(--head) + 10px);
+  right: calc(var(--gap) + 10px);
+  bottom: auto;
+  width: auto;
+  padding: 0;
+  z-index: 8;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#animation.collapsed .script,
+#animation.collapsed h2 {
+  display: none;
 }
 
 /* Editor */

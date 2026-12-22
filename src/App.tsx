@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditorView } from "@codemirror/view";
 import { Editor } from "./components/Editor";
 import { Header } from "./components/Header";
 import { TerminalPanel, type Panel, type Terminals } from "./components/TerminalPanel";
-import { useRun } from "./hooks/useRun";
 import { PackagesPanel } from "./components/PackagesPanel";
+import { AnimationPanel } from "./components/AnimationPanel";
+import { AnimationStage } from "./components/AnimationStage";
+import { useRun } from "./hooks/useRun";
 import { palette, themes, type ThemeName } from "./editor/theme";
+
+type Side = "packages" | "animation" | null;
 
 function savedTheme(): ThemeName {
   const saved = localStorage.getItem("theme");
@@ -17,8 +21,23 @@ export function App() {
   const terminalsRef = useRef<Terminals | null>(null);
   const [theme, setTheme] = useState(savedTheme);
   const [panel, setPanel] = useState<Panel>({ open: false, view: "output" });
+  const [side, setSide] = useState<Side>(null);
+  const [scriptHidden, setScriptHidden] = useState(false);
+  const [video, setVideo] = useState("");
   const run = useRun(viewRef, terminalsRef, setPanel);
-  const [packagesOpen, setPackagesOpen] = useState(false);
+
+  function showVideo(url: string) {
+    if (video) URL.revokeObjectURL(video);
+    setVideo(url);
+    // The animation takes the place of the code, with the terminal out of the way.
+    if (url) setPanel((p) => ({ ...p, open: false }));
+  }
+
+  // Running code brings the code back.
+  const runCode = useCallback(() => {
+    setVideo("");
+    return run();
+  }, [run]);
 
   useEffect(() => {
     const p = palette(theme);
@@ -31,6 +50,7 @@ export function App() {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  // Cmd+R runs, Cmd+J shows or hides the terminal.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
@@ -38,7 +58,7 @@ export function App() {
       e.preventDefault();
       e.stopPropagation();
       if (key === "r") {
-        run();
+        runCode();
         return;
       }
       if (panel.open) viewRef.current?.focus();
@@ -46,23 +66,41 @@ export function App() {
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [panel, run]);
+  }, [panel, runCode]);
 
   function changeTheme(next: ThemeName) {
     setTheme(next);
     viewRef.current?.focus();
   }
 
+  const toggle = (name: Exclude<Side, null>) => {
+    // With the script hidden, the Animation button brings the script back.
+    if (name === "animation" && side === name && scriptHidden) setScriptHidden(false);
+    else setSide(side === name ? null : name);
+  };
+  // A hidden script leaves the whole width to the animation.
+  const sideTakesSpace = side === "packages" || (side === "animation" && !scriptHidden);
+  const classes = ["app", panel.open && "with-terminal", sideTakesSpace && "with-side", side === "animation" && "wide"];
+
   return (
-    <div className={`app${panel.open ? " with-terminal" : ""}${packagesOpen ? " with-packages" : ""}`}>
+    <div className={classes.filter(Boolean).join(" ")}>
       <Header
         theme={theme}
         onTheme={changeTheme}
-        onRun={run}
-        onPackages={() => setPackagesOpen(!packagesOpen)}
+        onRun={runCode}
+        onPackages={() => toggle("packages")}
+        onAnimation={() => toggle("animation")}
       />
-      <PackagesPanel open={packagesOpen} />
+      <PackagesPanel open={side === "packages"} />
+      <AnimationPanel
+        open={side === "animation"}
+        hidden={scriptHidden}
+        theme={theme}
+        onToggleScript={() => setScriptHidden(!scriptHidden)}
+        onVideo={showVideo}
+      />
       <Editor viewRef={viewRef} theme={theme} />
+      <AnimationStage url={video} onClose={() => showVideo("")} />
       <TerminalPanel
         panel={panel}
         theme={theme}
