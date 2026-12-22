@@ -32,33 +32,32 @@ jobs:
 
       - name: Check for a version increase
         id: version
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
         run: |
-          if [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
           node --input-type=module <<'EOF'
           import { execFileSync } from "node:child_process";
-          import { readFileSync } from "node:fs";
+          import { appendFileSync, readFileSync } from "node:fs";
 
           const current = JSON.parse(readFileSync("package.json", "utf8")).version;
-          const before = JSON.parse(execFileSync("git", ["show", `${process.env.BEFORE_SHA}:package.json`], { encoding: "utf8" })).version;
+          const tags = execFileSync("git", ["tag", "--list", "v*", "--sort=-version:refname"], { encoding: "utf8" })
+            .trim()
+            .split("\n")
+            .filter(Boolean);
+          const latestTag = tags[0] ?? "v0.0.0";
+          const latest = latestTag.slice(1);
           const parse = (version) => version.split(".").map(Number);
           const a = parse(current);
-          const b = parse(before);
-          const increased = a.length === 3 && b.length === 3 && a.some((part, i) => part > b[i] && a.slice(0, i).every((value, j) => value === b[j])) ;
+          const b = parse(latest);
+          const increased = a.length === 3 && b.length === 3 && a.some((part, i) => part > b[i] && a.slice(0, i).every((value, j) => value === b[j]));
+          const output = (release) => appendFileSync(process.env.GITHUB_OUTPUT, `release=${release}\nversion=${current}\n`);
 
           if (!increased) {
-            console.log(`No release: ${before} -> ${current}`);
-            console.log("release=false");
-            process.stdout.write(`release=false\nversion=${current}\n`);
+            console.log(`No release: latest tag ${latestTag}, code version ${current}`);
+            output("false");
             process.exit(0);
           }
 
-          process.stdout.write(`release=true\nversion=${current}\n`);
+          console.log(`Release required: latest tag ${latestTag}, code version ${current}`);
+          output("true");
           EOF
 
       - name: Stop when the version did not increase
