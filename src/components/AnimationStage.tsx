@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Props {
   url: string;
@@ -10,6 +10,22 @@ export function AnimationStage({ url, onClose }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(true);
+
+  // Space plays and pauses, unless you are typing somewhere.
+  useEffect(() => {
+    if (!url) return;
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement).closest("input, textarea, select, [contenteditable=true], .xterm");
+      if (e.code !== "Space" || typing || !video.current) return;
+      e.preventDefault();
+      const v = video.current;
+      if (v.paused) v.play();
+      else v.pause();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [url]);
+
   if (!url) return null;
 
   const toggle = () => {

@@ -30,7 +30,11 @@ export function App() {
     if (video) URL.revokeObjectURL(video);
     setVideo(url);
     // The animation takes the place of the code, with the terminal out of the way.
-    if (url) setPanel((p) => ({ ...p, open: false }));
+    if (url) {
+      // Space belongs to the video now, not to a button or the editor behind it.
+      (document.activeElement as HTMLElement | null)?.blur();
+      setPanel((p) => ({ ...p, open: false }));
+    }
   }
 
   // Running code brings the code back.
