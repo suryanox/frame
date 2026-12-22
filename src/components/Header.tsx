@@ -1,29 +1,32 @@
-import { themes, type ThemeName } from "../editor/theme";
+import { themeNames, type ThemeName } from "../editor/theme";
 
 interface Props {
   theme: ThemeName;
   onTheme: (theme: ThemeName) => void;
   onRun: () => void;
-  onPackages: () => void;
   onAnimation: () => void;
+  onPackages: () => void;
 }
 
-export function Header({ theme, onTheme, onRun, onPackages, onAnimation }: Props) {
+export function Header({ theme, onTheme, onRun, onAnimation, onPackages }: Props) {
   return (
-    <header data-tauri-drag-region>
-      <span className="brand" data-tauri-drag-region>frame</span>
-      <span className="file" data-tauri-drag-region>main.rs</span>
+    <header className="header" data-tauri-drag-region>
+      <span className="brand" data-tauri-drag-region>
+        frame
+      </span>
+      <span className="file" data-tauri-drag-region>
+        main.rs
+      </span>
       <select
-        id="theme"
         aria-label="Theme"
         value={theme}
-        onChange={(e) => onTheme(e.target.value as ThemeName)}
+        onChange={(event) => onTheme(event.target.value as ThemeName)}
       >
-        {Object.keys(themes).map((name) => (
+        {themeNames.map((name) => (
           <option key={name}>{name}</option>
         ))}
       </select>
-      <button id="run" title="Run (Cmd+R)" onClick={onRun}>
+      <button className="run-button" title="Run (Cmd+R)" onClick={onRun}>
         ▶ Run
       </button>
       <button onClick={onAnimation}>Animation</button>

@@ -1,51 +1,46 @@
 import { useCallback, type RefObject } from "react";
-import { invoke } from "@tauri-apps/api/core";
-import { EditorView } from "@codemirror/view";
-import { diagnostic, firstError, setError } from "../editor/errors";
-import { setPop } from "../editor/pop";
-import type { Panel, Terminals } from "../components/TerminalPanel";
+import type { EditorView } from "@codemirror/view";
+import { api } from "../api";
+import { clearAnnotations, revealError } from "../editor/annotations";
+import { firstError, terminalMessages } from "../editor/rustc";
+import type { Terminals } from "../terminal/terminals";
+import type { PanelActions } from "./usePanel";
 
-/** rustc's own messages, for errors that can't be pinned to a line. */
-function messages(text: string) {
-  return text
-    .split("\n")
-    .filter(Boolean)
-    .map((row): string => (row.startsWith("{") ? diagnostic(row)?.rendered ?? "" : `${row}\n`))
-    .map((row) => row.replaceAll("\n", "\r\n"));
+const BANNER = "\x1b[1;32m▶ Running\x1b[0m \x1b[36mmain.rs\x1b[0m\r\n\r\n";
+
+interface Options {
+  viewRef: RefObject<EditorView | null>;
+  terminalsRef: RefObject<Promise<Terminals> | null>;
+  panel: PanelActions;
 }
 
-export function useRun(
-  viewRef: RefObject<EditorView | null>,
-  terminalsRef: RefObject<Terminals | null>,
-  setPanel: (update: (panel: Panel) => Panel) => void
-) {
+export function useRun({ viewRef, terminalsRef, panel }: Options) {
   return useCallback(async () => {
     const view = viewRef.current;
     const terminals = await terminalsRef.current;
     if (!view || !terminals) return;
-    const { output } = terminals;
 
-    view.dispatch({ effects: [setPop.of(null), setError.of(null)] });
+    clearAnnotations(view);
     const doc = view.state.doc;
-    const [ok, compiler] = await invoke<[boolean, string]>("check_code", { code: doc.toString() });
-    // Skip it if the code changed while rustc was working.
+    const { ok, output: compilerOutput } = await api.checkCode(doc.toString());
     if (view.state.doc !== doc) return;
 
-    const error = ok ? null : firstError(compiler);
+    const error = ok ? null : firstError(compilerOutput);
     if (error) {
-      setPanel((p) => ({ ...p, open: false }));
-      const at = doc.line(error.spans[0].line_start).from;
-      view.dispatch({
-        effects: [setError.of(error), EditorView.scrollIntoView(at, { y: "center" })],
-      });
+      panel.hide();
+      revealError(view, error);
       return;
     }
 
-    // Each run replaces the previous one.
+    const { output } = terminals;
     output.reset();
-    output.write("\x1b[1;32m▶ Running\x1b[0m \x1b[36mmain.rs\x1b[0m\r\n\r\n");
-    setPanel(() => ({ open: true, view: "output" }));
-    if (ok) await invoke("run_code", { cols: output.cols, rows: output.rows });
-    else for (const row of messages(compiler)) output.write(row);
-  }, [viewRef, terminalsRef, setPanel]);
+    output.write(BANNER);
+    panel.show("output");
+
+    if (ok) {
+      await api.runCode(output.cols, output.rows);
+    } else {
+      terminalMessages(compilerOutput).forEach((text) => output.write(text));
+    }
+  }, [viewRef, terminalsRef, panel]);
 }

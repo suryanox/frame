@@ -2,24 +2,110 @@ import { EditorView } from "@codemirror/view";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 
-// Order: bg, fg, selection, gutter, keyword, string, number, type, function, comment
-export const themes = {
-  "GitHub Dark": "#0d1117 #e6edf3 #264f78 #6e7681 #ff7b72 #a5d6ff #79c0ff #ffa657 #d2a8ff #8b949e",
-  "One Dark": "#282c34 #abb2bf #3e4451 #636d83 #c678dd #98c379 #d19a66 #e5c07b #61afef #7f848e",
-  Dracula: "#282a36 #f8f8f2 #44475a #6272a4 #ff79c6 #f1fa8c #bd93f9 #8be9fd #50fa7b #6272a4",
-  "Gruvbox Dark": "#282828 #ebdbb2 #504945 #7c6f64 #fb4934 #b8bb26 #d3869b #fabd2f #8ec07c #928374",
-  "Tokyo Night": "#1a1b26 #c0caf5 #33467c #565f89 #bb9af7 #9ece6a #ff9e64 #2ac3de #7aa2f7 #565f89",
-  "GitHub Light": "#ffffff #1f2328 #b6d6fd #8c959f #cf222e #0a3069 #0550ae #953800 #8250df #6e7781",
-};
-
-export type ThemeName = keyof typeof themes;
-
-export function palette(name: ThemeName) {
-  const [bg, fg, selection, gutter, keyword, string, number, type, func, comment] =
-    themes[name].split(" ");
-  const light = name.includes("Light");
-  return { bg, fg, selection, gutter, keyword, string, number, type, func, comment, light };
+export interface Palette {
+  light: boolean;
+  bg: string;
+  fg: string;
+  selection: string;
+  gutter: string;
+  keyword: string;
+  string: string;
+  number: string;
+  type: string;
+  func: string;
+  comment: string;
 }
+
+const palettes = {
+  "GitHub Dark": {
+    light: false,
+    bg: "#0d1117",
+    fg: "#e6edf3",
+    selection: "#264f78",
+    gutter: "#6e7681",
+    keyword: "#ff7b72",
+    string: "#a5d6ff",
+    number: "#79c0ff",
+    type: "#ffa657",
+    func: "#d2a8ff",
+    comment: "#8b949e",
+  },
+  "One Dark": {
+    light: false,
+    bg: "#282c34",
+    fg: "#abb2bf",
+    selection: "#3e4451",
+    gutter: "#636d83",
+    keyword: "#c678dd",
+    string: "#98c379",
+    number: "#d19a66",
+    type: "#e5c07b",
+    func: "#61afef",
+    comment: "#7f848e",
+  },
+  Dracula: {
+    light: false,
+    bg: "#282a36",
+    fg: "#f8f8f2",
+    selection: "#44475a",
+    gutter: "#6272a4",
+    keyword: "#ff79c6",
+    string: "#f1fa8c",
+    number: "#bd93f9",
+    type: "#8be9fd",
+    func: "#50fa7b",
+    comment: "#6272a4",
+  },
+  "Gruvbox Dark": {
+    light: false,
+    bg: "#282828",
+    fg: "#ebdbb2",
+    selection: "#504945",
+    gutter: "#7c6f64",
+    keyword: "#fb4934",
+    string: "#b8bb26",
+    number: "#d3869b",
+    type: "#fabd2f",
+    func: "#8ec07c",
+    comment: "#928374",
+  },
+  "Tokyo Night": {
+    light: false,
+    bg: "#1a1b26",
+    fg: "#c0caf5",
+    selection: "#33467c",
+    gutter: "#565f89",
+    keyword: "#bb9af7",
+    string: "#9ece6a",
+    number: "#ff9e64",
+    type: "#2ac3de",
+    func: "#7aa2f7",
+    comment: "#565f89",
+  },
+  "GitHub Light": {
+    light: true,
+    bg: "#ffffff",
+    fg: "#1f2328",
+    selection: "#b6d6fd",
+    gutter: "#8c959f",
+    keyword: "#cf222e",
+    string: "#0a3069",
+    number: "#0550ae",
+    type: "#953800",
+    func: "#8250df",
+    comment: "#6e7781",
+  },
+} satisfies Record<string, Palette>;
+
+export type ThemeName = keyof typeof palettes;
+
+export const DEFAULT_THEME: ThemeName = "GitHub Dark";
+export const themeNames = Object.keys(palettes) as ThemeName[];
+
+export const isThemeName = (value: string | null): value is ThemeName =>
+  value !== null && value in palettes;
+
+export const palette = (name: ThemeName): Palette => palettes[name];
 
 export function themeExtension(name: ThemeName) {
   const p = palette(name);
@@ -32,9 +118,9 @@ export function themeExtension(name: ThemeName) {
       "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground":
         { backgroundColor: p.selection },
     },
-    { dark: !p.light }
+    { dark: !p.light },
   );
-  const code = HighlightStyle.define([
+  const highlight = HighlightStyle.define([
     { tag: [t.keyword, t.modifier, t.operatorKeyword], color: p.keyword },
     { tag: [t.string, t.character], color: p.string },
     { tag: [t.number, t.bool, t.self], color: p.number },
@@ -42,5 +128,5 @@ export function themeExtension(name: ThemeName) {
     { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: p.func },
     { tag: t.comment, color: p.comment },
   ]);
-  return [ui, syntaxHighlighting(code)];
+  return [ui, syntaxHighlighting(highlight)];
 }

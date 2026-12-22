@@ -1,28 +1,33 @@
 import { Decoration, EditorView, type DecorationSet } from "@codemirror/view";
 import { StateEffect, StateField, type EditorState, type Range } from "@codemirror/state";
-import { setError } from "./errors";
+import { setError } from "./errorView";
 
-// The popped range, or null to clear.
-type Selected = { from: number; to: number };
+interface Selected {
+  from: number;
+  to: number;
+}
+
 export const setPop = StateEffect.define<Selected | null>();
 
 function decorate(state: EditorState, { from, to }: Selected) {
   const ranges: Range<Decoration>[] = [Decoration.mark({ class: "pop" }).range(from, to)];
   const last = state.doc.lineAt(to).number;
-  for (let n = state.doc.lineAt(from).number; n <= last; n++) {
-    ranges.push(Decoration.line({ class: "lit" }).range(state.doc.line(n).from));
+  for (let number = state.doc.lineAt(from).number; number <= last; number++) {
+    ranges.push(Decoration.line({ class: "lit" }).range(state.doc.line(number).from));
   }
   return Decoration.set(ranges, true);
 }
 
 export const popField = StateField.define<DecorationSet>({
   create: () => Decoration.none,
-  update(deco, tr) {
-    if (tr.docChanged) deco = Decoration.none;
-    for (const e of tr.effects) {
-      if (e.is(setPop)) deco = e.value ? decorate(tr.state, e.value) : Decoration.none;
+  update(decorations, transaction) {
+    if (transaction.docChanged) decorations = Decoration.none;
+    for (const effect of transaction.effects) {
+      if (effect.is(setPop)) {
+        decorations = effect.value ? decorate(transaction.state, effect.value) : Decoration.none;
+      }
     }
-    return deco;
+    return decorations;
   },
   provide: (field) => [
     EditorView.decorations.from(field),
@@ -32,7 +37,6 @@ export const popField = StateField.define<DecorationSet>({
 
 export function popSelection(view: EditorView) {
   const { from, to, empty } = view.state.selection.main;
-  // A plain click leaves an error on screen; popping a selection replaces it.
   const effects: StateEffect<unknown>[] = [setPop.of(empty ? null : { from, to })];
   if (!empty) effects.push(setError.of(null));
   view.dispatch({ effects });

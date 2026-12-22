@@ -1,34 +1,15 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { basicSetup } from "codemirror";
-import { EditorView, keymap } from "@codemirror/view";
-import { EditorState, Prec, Compartment } from "@codemirror/state";
-import { completionStatus } from "@codemirror/autocomplete";
-import { indentWithTab } from "@codemirror/commands";
-import { indentUnit } from "@codemirror/language";
+import { EditorState } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { editorExtensions, serverSlot, themeSlot } from "../editor/extensions";
+import { popOnRelease } from "../editor/popOnRelease";
+import { themeExtension, type ThemeName } from "../editor/theme";
 import { languages } from "../languages";
 import { connect } from "../lsp/client";
-import { errorField, setError } from "../editor/errors";
-import { popField, popSelection, setPop } from "../editor/pop";
-import { themeExtension, type ThemeName } from "../editor/theme";
+import { KEYS, storage } from "../lib/storage";
+import { Notice } from "./Notice";
 
-const sample = `// Paste your code here, then drag across any part of it.
-fn main() {
-    let scores = vec![95, 88, 72];
-    for (rank, score) in scores.iter().enumerate() {
-        println!("#{} -> {score}", rank + 1);
-    }
-}
-`;
-
-const themeSlot = new Compartment();
-const lspSlot = new Compartment();
 const language = languages.rust;
-
-function clear(view: EditorView) {
-  if (completionStatus(view.state)) return false;
-  view.dispatch({ effects: [setPop.of(null), setError.of(null)] });
-  return true;
-}
 
 interface Props {
   viewRef: RefObject<EditorView | null>;
@@ -43,51 +24,23 @@ export function Editor({ viewRef, theme }: Props) {
     const view = new EditorView({
       parent: host.current!,
       state: EditorState.create({
-        doc: localStorage.getItem("code") ?? sample,
-        extensions: [
-          Prec.highest(
-            keymap.of([
-              { key: "Mod-Enter", run: popSelection },
-              { key: "Escape", run: clear },
-            ])
-          ),
-          basicSetup,
-          keymap.of([indentWithTab]),
-          indentUnit.of(language.indent),
-          EditorState.tabSize.of(language.indent.length),
-          language.support(),
-          lspSlot.of([]),
-          themeSlot.of([]),
-          popField,
-          errorField,
-          EditorView.updateListener.of((u) => {
-            if (u.docChanged) localStorage.setItem("code", u.state.doc.toString());
-          }),
-        ],
+        doc: storage.read(KEYS.code) ?? language.sample,
+        extensions: editorExtensions(language, (code) => storage.write(KEYS.code, code)),
       }),
     });
-
-    let dragging = false;
-    const down = () => (dragging = true);
-    const up = () => {
-      if (!dragging) return;
-      dragging = false;
-      requestAnimationFrame(() => popSelection(view));
-    };
-    const measure = () => view.requestMeasure();
-    view.dom.addEventListener("mousedown", down);
-    view.dom.addEventListener("animationend", measure);
-    window.addEventListener("mouseup", up);
+    const stopPopOnRelease = popOnRelease(view);
 
     viewRef.current = view;
     view.focus();
+
     connect(language)
       .then((extension) => {
-        if (viewRef.current === view) view.dispatch({ effects: lspSlot.reconfigure(extension) });
+        if (viewRef.current === view) view.dispatch({ effects: serverSlot.reconfigure(extension) });
       })
       .catch((error) => setNotice(`No code suggestions: ${error}`));
+
     return () => {
-      window.removeEventListener("mouseup", up);
+      stopPopOnRelease();
       view.destroy();
       viewRef.current = null;
     };
@@ -99,12 +52,8 @@ export function Editor({ viewRef, theme }: Props) {
 
   return (
     <>
-      <main id="editor" ref={host} />
-      {notice && (
-        <div className="notice" onClick={() => setNotice("")}>
-          {notice}
-        </div>
-      )}
+      <main className="editor" ref={host} />
+      {notice && <Notice message={notice} onDismiss={() => setNotice("")} />}
     </>
   );
 }
