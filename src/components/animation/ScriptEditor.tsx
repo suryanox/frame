@@ -16,19 +16,25 @@ interface Props {
 export function ScriptEditor({ initial, theme, onChange }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
+  const initialCode = useRef(initial);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     const editor = new EditorView({
       parent: host.current!,
       state: EditorState.create({
-        doc: initial,
+        doc: initialCode.current,
         extensions: [
           basicSetup,
           indentUnit.of("    "),
           python(),
           themeSlot.of([]),
           EditorView.updateListener.of((update) => {
-            if (update.docChanged) onChange(update.state.doc.toString());
+            if (update.docChanged) onChangeRef.current(update.state.doc.toString());
           }),
         ],
       }),

@@ -43,7 +43,7 @@ export function App() {
   const runCode = useCallback(() => {
     setVideo("");
     return run();
-  }, [panelActions, run]);
+  }, [run]);
 
   useEffect(() => {
     const p = palette(theme);

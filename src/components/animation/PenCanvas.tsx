@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { cx } from "../../lib/cx";
 import { FadingPen, type Point } from "./pen";
 
@@ -21,20 +21,21 @@ export function PenCanvas({ active, resetKey, onDrawing }: Props) {
   const drawing = useRef(false);
   const [pen] = useState(() => new FadingPen());
 
-  function tick() {
-    frame.current = 0;
-    const canvas = canvasRef.current;
-    if (canvas && pen.paint(canvas, performance.now())) schedule();
-  }
-
-  function schedule() {
-    if (!frame.current) frame.current = requestAnimationFrame(tick);
-  }
+  const schedule = useCallback(() => {
+    if (!frame.current) {
+      const paint = () => {
+        frame.current = 0;
+        const canvas = canvasRef.current;
+        if (canvas && pen.paint(canvas, performance.now())) frame.current = requestAnimationFrame(paint);
+      };
+      frame.current = requestAnimationFrame(paint);
+    }
+  }, [pen]);
 
   useEffect(() => {
     pen.clear();
     schedule();
-  }, [resetKey]);
+  }, [pen, resetKey, schedule]);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 

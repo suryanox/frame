@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { api } from "../../api";
 import type { ThemeName } from "../../editor/theme";
 import { cx } from "../../lib/cx";
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function AnimationPanel({ open, hidden, theme, onToggleScript, onVideo }: Props) {
-  const script = useRef(storage.read(KEYS.scene) ?? SAMPLE_SCENE);
+  const [script, setScript] = useState(() => storage.read(KEYS.scene) ?? SAMPLE_SCENE);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -24,7 +24,7 @@ export function AnimationPanel({ open, hidden, theme, onToggleScript, onVideo }:
     setBusy(true);
     setError("");
     try {
-      const video = await api.renderAnimation(script.current);
+    const video = await api.renderAnimation(script);
       onVideo(URL.createObjectURL(new Blob([video], { type: "video/mp4" })));
     } catch (e) {
       setError(String(e));
@@ -35,7 +35,7 @@ export function AnimationPanel({ open, hidden, theme, onToggleScript, onVideo }:
   }
 
   function updateScript(next: string) {
-    script.current = next;
+    setScript(next);
     storage.write(KEYS.scene, next);
   }
 
@@ -48,7 +48,7 @@ export function AnimationPanel({ open, hidden, theme, onToggleScript, onVideo }:
         </button>
         {!hidden && <button onClick={onToggleScript}>Hide script</button>}
       </div>
-      <ScriptEditor initial={script.current} theme={theme} onChange={updateScript} />
+      <ScriptEditor initial={script} theme={theme} onChange={updateScript} />
       {error && !hidden && <pre className="error">{error}</pre>}
     </SidePanel>
   );
