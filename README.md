@@ -10,7 +10,7 @@ make
 ```
 
 > [!WARNING]
-> **Caution:** The macOS DMG is not signed. macOS may warn that the app cannot be opened. Only bypass this warning if you trust the source.
+> **Caution:** The macOS DMG is not signed. macOS may warn that the app cannot be opened. Bypass or clone and run locally.
 
 ## How it works
 
