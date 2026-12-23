@@ -48,7 +48,7 @@
   pointer-events: auto;
   touch-action: none;
   cursor:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='5' fill='%23ff3b30' stroke='white' stroke-width='1.5'/></svg>")
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='5' fill='%23ff6b6b' stroke='white' stroke-width='1.5'/></svg>")
       12 12,
     crosshair;
 }

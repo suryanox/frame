@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod animation;
+mod browser;
 mod compile;
 mod error;
 mod lsp;
@@ -25,6 +26,10 @@ fn main() {
             packages::add_package,
             packages::remove_package,
             animation::render_animation,
+            browser::browser_open,
+            browser::browser_place,
+            browser::browser_action,
+            browser::browser_close,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start frame");

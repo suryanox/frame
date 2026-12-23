@@ -1,5 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 
+export interface Bounds {
+  position: { x: number; y: number };
+  size: { width: number; height: number };
+}
+
+export type BrowserAction = "back" | "reload" | "pen";
+
 export const api = {
   async checkCode(code: string) {
     const [ok, output] = await invoke<[boolean, string]>("check_code", { code });
@@ -22,4 +29,10 @@ export const api = {
     invoke<void>("lsp_send", { language, message }),
 
   renderAnimation: (script: string) => invoke<ArrayBuffer>("render_animation", { script }),
+
+  openBrowser: (url: string, bounds: Bounds, script: string) =>
+    invoke<void>("browser_open", { url, script, ...bounds }),
+  placeBrowser: (bounds: Bounds) => invoke<void>("browser_place", { ...bounds }),
+  actOnBrowser: (action: BrowserAction) => invoke<void>("browser_action", { action }),
+  closeBrowser: () => invoke<void>("browser_close"),
 };

@@ -18,6 +18,7 @@ export function useSide() {
     side,
     scriptHidden,
     toggle,
+    close: () => setSide(null),
     toggleScript: () => setScriptHidden((hidden) => !hidden),
     takesSpace: side === "packages" || (side === "animation" && !scriptHidden),
   };

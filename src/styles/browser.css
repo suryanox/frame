@@ -1,0 +1,33 @@
+.stage.browser {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.browser-bar {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+}
+
+.browser-bar form {
+  display: flex;
+  flex: 1;
+}
+
+.browser-bar input {
+  flex: 1;
+  padding: 7px 12px;
+}
+
+.browser .error {
+  padding: 0 12px 8px;
+}
+
+.browser-surface {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  color: var(--muted);
+}

@@ -6,9 +6,10 @@ interface Props {
   onRun: () => void;
   onAnimation: () => void;
   onPackages: () => void;
+  onBrowse: () => void;
 }
 
-export function Header({ theme, onTheme, onRun, onAnimation, onPackages }: Props) {
+export function Header({ theme, onTheme, onRun, onAnimation, onPackages, onBrowse }: Props) {
   return (
     <header className="header" data-tauri-drag-region>
       <span className="brand" data-tauri-drag-region>
@@ -31,6 +32,7 @@ export function Header({ theme, onTheme, onRun, onAnimation, onPackages }: Props
       </button>
       <button onClick={onAnimation}>Animation</button>
       <button onClick={onPackages}>Packages</button>
+      <button onClick={onBrowse}>Browse</button>
     </header>
   );
 }

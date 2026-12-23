@@ -1,7 +1,8 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { EditorView } from "@codemirror/view";
 import { AnimationPanel } from "./components/animation/AnimationPanel";
 import { AnimationStage } from "./components/animation/AnimationStage";
+import { BrowserStage } from "./components/browser/BrowserStage";
 import { Editor } from "./components/Editor";
 import { Header } from "./components/Header";
 import { PackagesPanel } from "./components/packages/PackagesPanel";
@@ -23,10 +24,12 @@ export function App() {
   const [panel, panelActions] = usePanel();
   const side = useSide();
   const [video, setVideo] = useVideoUrl();
+  const [browsing, setBrowsing] = useState(false);
   const run = useRun({ viewRef, terminalsRef, panel: panelActions });
 
   const runCode = useCallback(() => {
     setVideo("");
+    setBrowsing(false);
     return run();
   }, [run, setVideo]);
 
@@ -40,7 +43,17 @@ export function App() {
   function showVideo(url: string) {
     (document.activeElement as HTMLElement | null)?.blur();
     panelActions.hide();
+    setBrowsing(false);
     setVideo(url);
+  }
+
+  function toggleBrowser() {
+    if (!browsing) {
+      panelActions.hide();
+      side.close();
+      setVideo("");
+    }
+    setBrowsing(!browsing);
   }
 
   function minimizeTerminal() {
@@ -66,6 +79,7 @@ export function App() {
         onRun={runCode}
         onAnimation={() => side.toggle("animation")}
         onPackages={() => side.toggle("packages")}
+        onBrowse={toggleBrowser}
       />
       <PackagesPanel open={side.side === "packages"} />
       <AnimationPanel
@@ -77,6 +91,7 @@ export function App() {
       />
       <Editor viewRef={viewRef} theme={theme} />
       {video && <AnimationStage key={video} url={video} onClose={() => setVideo("")} />}
+      {browsing && <BrowserStage onClose={() => setBrowsing(false)} />}
       <TerminalPanel
         panel={panel}
         actions={panelActions}
