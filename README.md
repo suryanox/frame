@@ -9,6 +9,9 @@ Needs Rust, Node, Yarn and, on macOS, the Xcode command line tools.
 make
 ```
 
+> [!WARNING]
+> **Caution:** The macOS DMG is not signed. macOS may warn that the app cannot be opened. Only bypass this warning if you trust the source.
+
 ## How it works
 
 ```mermaid
