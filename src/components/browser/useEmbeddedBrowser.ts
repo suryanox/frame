@@ -12,23 +12,34 @@ const boundsOf = (element: HTMLElement): Bounds => {
   return { position: { x, y }, size: { width, height } };
 };
 
-export function useEmbeddedBrowser(surfaceRef: RefObject<HTMLDivElement | null>) {
+const place = async (surface: HTMLElement) => {
+  const bounds = boundsOf(surface);
+  if (bounds.size.width > 0 && bounds.size.height > 0) await api.placeBrowser(bounds);
+};
+
+export function useEmbeddedBrowser(
+  surfaceRef: RefObject<HTMLDivElement | null>,
+  visible: boolean,
+) {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
-  const mounted = useRef(true);
+  const visibleRef = useRef(visible);
 
   useEffect(() => {
-    mounted.current = true;
     const surface = surfaceRef.current!;
-    const observer = new ResizeObserver(() => void api.placeBrowser(boundsOf(surface)));
+    const observer = new ResizeObserver(() => void place(surface));
     observer.observe(surface);
-
-    return () => {
-      mounted.current = false;
-      observer.disconnect();
-      void api.closeBrowser();
-    };
+    return () => observer.disconnect();
   }, [surfaceRef]);
+
+  useEffect(() => {
+    visibleRef.current = visible;
+    const sync = async () => {
+      if (visible) await place(surfaceRef.current!);
+      await api.showBrowser(visible);
+    };
+    sync().catch((e) => setError(String(e)));
+  }, [surfaceRef, visible]);
 
   const open = useCallback(
     async (input: string) => {
@@ -37,9 +48,9 @@ export function useEmbeddedBrowser(surfaceRef: RefObject<HTMLDivElement | null>)
       setError("");
       try {
         await api.openBrowser(toAddress(input), boundsOf(surface), overlayScript);
-        if (!mounted.current) return await api.closeBrowser();
         setLoaded(true);
-        await api.placeBrowser(boundsOf(surface));
+        await place(surface);
+        await api.showBrowser(visibleRef.current);
       } catch (e) {
         setError(String(e));
       }

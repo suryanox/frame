@@ -29,7 +29,7 @@ fn main() {
             browser::browser_open,
             browser::browser_place,
             browser::browser_action,
-            browser::browser_close,
+            browser::browser_show,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start frame");

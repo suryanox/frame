@@ -91,7 +91,7 @@ export function App() {
       />
       <Editor viewRef={viewRef} theme={theme} />
       {video && <AnimationStage key={video} url={video} onClose={() => setVideo("")} />}
-      {browsing && <BrowserStage onClose={() => setBrowsing(false)} />}
+      <BrowserStage visible={browsing} onClose={() => setBrowsing(false)} />
       <TerminalPanel
         panel={panel}
         actions={panelActions}

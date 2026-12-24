@@ -4,6 +4,10 @@
   background: var(--bg);
 }
 
+.stage.browser[hidden] {
+  display: none;
+}
+
 .browser-bar {
   display: flex;
   gap: 8px;

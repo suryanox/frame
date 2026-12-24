@@ -1,15 +1,21 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../../api";
 import { useEmbeddedBrowser } from "./useEmbeddedBrowser";
 
 interface Props {
+  visible: boolean;
   onClose: () => void;
 }
 
-export function BrowserStage({ onClose }: Props) {
+export function BrowserStage({ visible, onClose }: Props) {
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [address, setAddress] = useState("");
-  const { loaded, error, open } = useEmbeddedBrowser(surfaceRef);
+  const { loaded, error, open } = useEmbeddedBrowser(surfaceRef, visible);
+
+  useEffect(() => {
+    if (visible && !loaded) inputRef.current?.focus();
+  }, [visible, loaded]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -17,7 +23,7 @@ export function BrowserStage({ onClose }: Props) {
   }
 
   return (
-    <div className="stage browser">
+    <div className="stage browser" hidden={!visible}>
       <div className="browser-bar">
         <button onClick={onClose} aria-label="Back to code">
           ×
@@ -34,7 +40,7 @@ export function BrowserStage({ onClose }: Props) {
         </button>
         <form onSubmit={submit}>
           <input
-            autoFocus
+            ref={inputRef}
             aria-label="Address"
             placeholder="Paste a link and press Enter"
             spellCheck={false}

@@ -34,5 +34,5 @@ export const api = {
     invoke<void>("browser_open", { url, script, ...bounds }),
   placeBrowser: (bounds: Bounds) => invoke<void>("browser_place", { ...bounds }),
   actOnBrowser: (action: BrowserAction) => invoke<void>("browser_action", { action }),
-  closeBrowser: () => invoke<void>("browser_close"),
+  showBrowser: (visible: boolean) => invoke<void>("browser_show", { visible }),
 };

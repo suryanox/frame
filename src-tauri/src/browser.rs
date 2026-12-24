@@ -57,9 +57,15 @@ pub async fn browser_action(app: AppHandle, action: String) -> Result<(), String
 }
 
 #[tauri::command]
-pub async fn browser_close(app: AppHandle) -> Result<(), String> {
-    match app.get_webview(LABEL) {
-        Some(webview) => webview.close().map_err(|e| e.to_string()),
-        None => Ok(()),
+pub async fn browser_show(app: AppHandle, visible: bool) -> Result<(), String> {
+    let Some(webview) = app.get_webview(LABEL) else {
+        return Ok(());
+    };
+    if visible {
+        return webview.show().map_err(|e| e.to_string());
     }
+    webview
+        .eval("document.querySelectorAll('video, audio').forEach((media) => media.pause())")
+        .map_err(|e| e.to_string())?;
+    webview.hide().map_err(|e| e.to_string())
 }
