@@ -31,8 +31,8 @@ export function Header({ theme, onTheme, onRun, onAnimation, onPackages, onBrows
         ▶ Run
       </button>
       <button onClick={onAnimation}>Animation</button>
-      <button onClick={onPackages}>Packages</button>
       <button onClick={onBrowse}>Browse</button>
+      <button onClick={onPackages}>Packages</button>
     </header>
   );
 }
